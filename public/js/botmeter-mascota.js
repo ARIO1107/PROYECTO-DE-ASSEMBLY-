@@ -68,7 +68,7 @@ function bmSrc(state, ext) {
   const s = BM_STATES[state];
   if (!s) return null;
   let ver = s.ver;
-  let use = ext || ((bmReduce() || BM_HAS_SVG[ver]) ? 'svg' : 'gif');
+  let use = ext || (bmReduce() ? 'svg' : 'gif');
   if (use === 'mp4') use = 'mp4';
   if (use === 'svg' && !BM_HAS_SVG[ver]) ver = 'v3';
   return BM_BASE + '/' + ver + '/' + s.slug + '.' + use;

@@ -333,7 +333,6 @@ body:has(#sim-banner:not(.hidden)) #ai-widget {
 
 /* --- Estado de mantenimiento: sin clave o cuota diaria agotada --- */
 #ai-widget.ai-maintenance #ai-open {
-    border-color: rgba(245, 158, 11, .55);
     animation: aiMaintBob 2.6s ease-in-out infinite;
 }
 #ai-widget.ai-maintenance #ai-panel { border-color: rgba(245, 158, 11, .3); }

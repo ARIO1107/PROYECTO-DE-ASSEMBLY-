@@ -782,9 +782,9 @@
     </section>
 
     <button type="button" id="ai-open" aria-label="Abrir asistente boti"
-            class="relative grid h-14 w-14 place-items-center rounded-full border border-stone-200 bg-white text-brand-500 shadow-xl shadow-stone-900/10 transition hover:border-brand-500/40 hover:text-brand-700 active:scale-95">
-        <img id="mascot-ai-btn" class="bm-avatar" alt="" width="40" height="40" decoding="async">
-        <span id="ai-gear" class="hidden absolute -left-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full border border-amber-300 bg-white text-amber-600 shadow-md">
+            class="relative grid place-items-center border-0 bg-transparent p-0 shadow-none transition active:scale-95">
+        <img id="mascot-ai-btn" class="bm-mascota-btn" alt="" width="176" height="176" decoding="async">
+        <span id="ai-gear" class="hidden" aria-hidden="true">
             <svg class="ai-spin h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
                 <circle cx="12" cy="12" r="3"/>
@@ -1548,7 +1548,7 @@
         root.classList.toggle('hidden', !abierto);
         if (btn) btn.setAttribute('aria-pressed', abierto ? 'true' : 'false');
         const tip = $('mascot-rules');
-        if (abierto && tip && typeof bmShow === 'function') bmShow(tip, 'ayuda', 'svg');
+        if (abierto && tip && typeof bmShow === 'function') bmShow(tip, 'ayuda');
     }
     const rulesBtn = $('rules-btn');
     if (rulesBtn) rulesBtn.addEventListener('click', () => setRules(rulesBtn.getAttribute('aria-pressed') !== 'true'));
@@ -2095,11 +2095,10 @@
 
     function paintAiMascot(state) {
         if (typeof bmShow !== 'function') return;
-        const ext = 'svg';
         const btn = $('mascot-ai-btn');
         const panel = $('mascot-ai-panel');
-        if (btn) bmShow(btn, state, ext);
-        if (panel) bmShow(panel, state, ext);
+        if (btn) bmShow(btn, state);
+        if (panel) bmShow(panel, state);
     }
 
     // ==================================================================
@@ -2517,7 +2516,7 @@
         const dot = $('demo-btn-dot');
         if (dot) dot.classList.add('breath');
         setText('demo-status', 'Conectando con el stream...');
-        if (typeof bmShow === 'function') bmShow($('mascot-demo'), 'buscando', 'svg');
+        if (typeof bmShow === 'function') bmShow($('mascot-demo'), 'buscando');
         setBar('demo-progress', 0);
         setText('demo-stat-total', '0');
         setText('demo-stat-bots', '0');
@@ -2529,7 +2528,7 @@
         demoSource.addEventListener('start', (event) => {
             const data = JSON.parse(event.data);
             setText('demo-status', 'Ataque en curso · ' + data.total + ' comentarios · ' + data.source.title);
-            if (typeof bmShow === 'function') bmShow($('mascot-demo'), 'spam', 'svg');
+            if (typeof bmShow === 'function') bmShow($('mascot-demo'), 'spam');
             if (data.warnings && data.warnings.length) {
                 const box = $('warning-box');
                 if (box) {
@@ -2564,7 +2563,7 @@
 
         demoSource.onerror = () => {
             showOfflineBanner(window.location.protocol === 'file:');
-            if (typeof bmShow === 'function') bmShow($('mascot-demo'), 'errorRed', 'svg');
+            if (typeof bmShow === 'function') bmShow($('mascot-demo'), 'errorRed');
             setText('demo-status', 'Stream interrumpido. Comprueba que la app esta corriendo '
                 + '(python app.py) y que abriste http://localhost:8000, no el archivo directamente.');
             stopDemo();
