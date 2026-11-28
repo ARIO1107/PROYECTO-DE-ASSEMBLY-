@@ -331,14 +331,14 @@
     <div id="warning-box" class="mt-6 hidden rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800"></div>
 
     <!-- ===================== LOADER ===================== -->
-    <section id="loader" class="card anim-up mt-6 hidden" style="animation-delay:.04s">
-        <div class="flex flex-col items-center gap-4 py-4 text-center sm:flex-row sm:text-left">
+    <section id="loader" class="mx-4 mt-6 hidden rounded-md border border-stone-200 bg-white p-4 sm:mx-6">
+        <div class="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
             <img id="mascot-loader" class="bm-mascota bm-mascota--sm shrink-0" alt="Analizando comentarios" width="96" height="96" decoding="async">
             <div class="min-w-0 flex-1">
                 <p class="text-[10px] uppercase tracking-widest text-stone-500">Procesando</p>
-                <p id="loader-phase" class="mt-1 truncate text-sm font-medium text-stone-900 font-display">Conectando con YouTube API...</p>
+                <p id="loader-phase" class="mt-1 truncate text-sm font-medium text-stone-900 font-display">Leyendo el archivo subido...</p>
                 <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-stone-100">
-                    <div id="loader-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 transition-[width] duration-700 ease-out"></div>
+                    <div id="loader-bar" class="h-full w-0 rounded-full bg-brand-500 transition-[width] duration-700 ease-out"></div>
                 </div>
             </div>
             <p id="loader-pct" class="text-2xl font-semibold tabular-nums text-stone-800 font-display">0%</p>
@@ -410,22 +410,27 @@
             </header>
             <div id="authors-list" class="scroll min-h-0 flex-1 overflow-y-auto"></div>
         </aside>
-        <div class="min-w-0 flex-1 space-y-5 px-4 py-5 sm:px-6">
+        <div class="min-w-0 flex-1">
 
-        <article id="detail-hero" class="overflow-hidden rounded-md border border-stone-200 bg-white">
-            <div class="relative aspect-video max-h-72 bg-stone-900">
-                <img id="detail-thumb" alt="" class="h-full w-full object-cover">
-                <a id="detail-yt" href="https://www.youtube.com" target="_blank" rel="noopener" class="absolute bottom-3 right-3 inline-flex h-9 items-center rounded-full bg-black/75 px-3 text-sm font-semibold text-white"><svg class="bm-yt-play mr-1.5 h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>Mirar en YouTube</a>
+        <article id="detail-hero" class="overflow-hidden bg-white">
+            <div class="relative aspect-video w-full bg-black">
+                <img id="detail-thumb" alt="" class="absolute inset-0 hidden h-full w-full object-cover">
+                <p id="detail-fallback" class="absolute inset-0 hidden place-items-center px-6 text-center text-sm text-stone-400">Este análisis no tiene un video de YouTube para reproducir.</p>
+                <iframe id="detail-player" class="absolute inset-0 hidden h-full w-full" title="Video de YouTube"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
             </div>
-            <div class="flex flex-wrap items-center gap-3 p-4">
+            <div class="flex flex-wrap items-center gap-3 border-b border-stone-200 px-4 py-4 sm:px-6">
                 <div class="min-w-0 flex-1">
                     <h3 id="video-title" class="truncate text-lg font-bold text-stone-900">—</h3>
                     <p id="video-meta" class="text-sm text-stone-500"></p>
                     <p id="video-id" class="font-mono text-xs text-stone-400"></p>
                 </div>
+                <a id="detail-yt" href="https://www.youtube.com" target="_blank" rel="noopener" class="inline-flex h-10 items-center rounded-md border border-stone-200 bg-stone-100 px-3 text-sm font-semibold text-stone-800 hover:bg-stone-200"><svg class="bm-yt-play mr-1.5 h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>Mirar en YouTube</a>
                 <button type="button" id="detail-again" class="inline-flex h-10 items-center rounded-md bg-brand-500 px-3 text-sm font-semibold text-white hover:bg-brand-600">Analizar de nuevo</button>
             </div>
         </article>
+        <div class="space-y-5 px-4 py-5 sm:px-6">
 
         <header class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
@@ -610,6 +615,7 @@
         </details>
         <p id="analysis-id" class="text-center text-[11px] text-stone-500"></p>
         </div>
+        </div>
 
         <aside class="flex h-[70dvh] min-h-0 shrink-0 flex-col overflow-hidden border-t border-stone-200 bg-white xl:sticky xl:top-0 xl:h-[calc(100dvh-8rem)] xl:w-[380px] xl:border-l xl:border-t-0" aria-label="Comentarios analizados">
             <header class="flex shrink-0 flex-col gap-2 border-b border-stone-200 px-3 py-2">
@@ -675,7 +681,7 @@
                 <h2 id="titulo-analizar" class="text-lg font-bold text-stone-900">Analizar video de YouTube</h2>
                 <p class="text-[13px] text-stone-500">Guardamos el enlace y el análisis para compararlo después. <span id="mode-note" class="hidden">Modo API oficial.</span></p>
             </div>
-            <button type="button" id="youtube-back" aria-label="Cerrar" class="flex size-8 items-center justify-center rounded text-stone-600 hover:bg-stone-100">
+            <button type="button" id="youtube-back" aria-label="Cerrar" class="flex size-8 items-center justify-center rounded text-stone-600 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
             </button>
         </header>
@@ -685,6 +691,7 @@
                 <input id="url" name="url" type="text" required spellcheck="false" inputmode="url" placeholder="https://www.youtube.com/watch?v=…"
                        class="h-11 w-full rounded-md border-2 border-stone-300 bg-white px-3 text-sm text-stone-900 outline-none placeholder:text-stone-400 focus:border-brand-500">
             </label>
+            <p id="yt-form-error" class="hidden text-xs font-semibold text-rose-700"></p>
             <p class="text-xs text-stone-500">Acepta youtube.com/watch, youtu.be, Shorts, transmisiones o el id del video.</p>
             <div id="yt-preview" class="mt-1 hidden items-center gap-3 rounded-md border border-stone-200 bg-stone-50 p-2">
                 <img id="yt-thumb" alt="" width="120" height="68" class="h-16 w-28 rounded object-cover bg-stone-200">
@@ -709,13 +716,24 @@
                 <p id="limit-note" class="mt-2 text-xs text-stone-500">Unas 5 llamadas a commentThreads.list. Cada página son 100 comentarios.</p>
             </div>
             <div class="flex justify-end gap-2">
-                <button type="button" id="yt-cancel" class="h-10 rounded-md bg-stone-100 px-4 text-sm font-semibold text-stone-800 hover:bg-stone-200">Cancelar</button>
+                <button type="button" id="yt-cancel" class="h-10 rounded-md bg-stone-100 px-4 text-sm font-semibold text-stone-800 hover:bg-stone-200 disabled:cursor-not-allowed disabled:opacity-40">Cancelar</button>
                 <button type="submit" id="submit-btn" class="inline-flex h-10 items-center gap-2 rounded-md bg-brand-500 px-4 text-sm font-semibold text-white hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50">
                     <span id="btn-spinner" class="hidden spinner"></span>
                     <span id="btn-label">Analizar</span>
                 </button>
             </div>
         </form>
+        <div id="yt-progress" class="hidden px-5 pb-5" role="status" aria-live="polite">
+            <div class="flex items-start gap-4">
+                <img id="mascot-yt" class="bm-mascota bm-mascota--sm shrink-0" alt="" width="96" height="96" decoding="async">
+                <ol id="yt-steps" class="min-w-0 flex-1 space-y-3 pt-1"></ol>
+            </div>
+            <div class="mt-5 h-1.5 overflow-hidden rounded-full bg-stone-100">
+                <div id="yt-bar" class="h-full w-0 rounded-full bg-brand-500 transition-[width] duration-700 ease-out"></div>
+            </div>
+            <p class="mt-3 text-sm font-semibold text-stone-900">Analizando, no cierres esta ventana. <span id="yt-pct" class="tabular-nums text-stone-500">0%</span></p>
+            <p id="yt-phase" class="sr-only">Conectando con YouTube API...</p>
+        </div>
     </section>
 </div>
 
@@ -1078,13 +1096,12 @@
     $('analyze-form').addEventListener('submit', async (event) => {
         event.preventDefault();
         clearDemo();
-        setLoading(true, 'url');
+        const formErr = $('yt-form-error');
+        if (formErr) { formErr.classList.add('hidden'); formErr.textContent = ''; }
         $('error-box').classList.add('hidden');
         $('warning-box').classList.add('hidden');
-
-        cerrarAnalisis();
-        const welcomeView = $('view-welcome');
-        if (welcomeView) welcomeView.classList.add('hidden');
+        setLoading(true, 'url');
+        let ok = false;
         try {
             const payload = await postAnalysis('/api/analyze', {
                 method: 'POST',
@@ -1096,13 +1113,19 @@
                 })
             });
             render(payload);
+            ok = true;
         } catch (error) {
-            showError(error.message);
+            if (formErr) {
+                formErr.textContent = error.message;
+                formErr.classList.remove('hidden');
+            }
+            const welcomeView = $('view-welcome');
             if ($('results') && $('results').classList.contains('hidden') && welcomeView) {
                 welcomeView.classList.remove('hidden');
             }
         } finally {
             setLoading(false);
+            if (ok) cerrarAnalisis();
         }
     });
 
@@ -1180,11 +1203,14 @@
     }
 
     function abrirAnalisis(url) {
+        if (isBusy) return;
         const campo = $('url');
         if (campo && url) {
             campo.value = url;
             updateYoutubePreview();
         }
+        const formErr = $('yt-form-error');
+        if (formErr) { formErr.classList.add('hidden'); formErr.textContent = ''; }
         const modal = $('yt-modal');
         if (!modal) return;
         modal.classList.remove('hidden');
@@ -1199,10 +1225,15 @@
     }
 
     function cerrarAnalisis() {
+        if (isBusy) return;
         const modal = $('yt-modal');
         if (!modal) return;
         modal.classList.add('hidden');
         modal.classList.remove('flex');
+        const form = $('analyze-form');
+        const prog = $('yt-progress');
+        if (form) form.classList.remove('hidden');
+        if (prog) prog.classList.add('hidden');
     }
 
     function rememberAnalysis(data) {
@@ -1377,6 +1408,31 @@
         }).join('');
     }
 
+    const NICK_LIGHT = ['#c81e1e', '#d35400', '#b7791f', '#2f855a', '#0f766e', '#0369a1', '#1d4ed8', '#6d28d9', '#a21caf', '#be185d', '#9f1239', '#3f6212', '#0e7490', '#9a3412', '#4338ca', '#a16207'];
+    const NICK_DARK = ['#ff7b72', '#ffa657', '#ffd866', '#7ee787', '#56d4dd', '#79c0ff', '#a5b4fc', '#d2a8ff', '#ff9bce', '#ff8b8b', '#b5e853', '#8be9fd', '#ffb86c', '#f9a8d4', '#86efac', '#fde047'];
+
+    function nickColor(name) {
+        const palette = document.documentElement.classList.contains('dark') ? NICK_DARK : NICK_LIGHT;
+        let hash = 0;
+        const texto = String(name || '?');
+        for (let i = 0; i < texto.length; i += 1) hash = (hash * 33 + texto.charCodeAt(i)) >>> 0;
+        return palette[hash % palette.length];
+    }
+
+    function nickInk() {
+        return document.documentElement.classList.contains('dark') ? '#1c1917' : '#ffffff';
+    }
+
+    function recolorNicks() {
+        document.querySelectorAll('[data-nick]').forEach((el) => {
+            el.style.color = nickColor(el.dataset.nick);
+        });
+        document.querySelectorAll('[data-nick-bg]').forEach((el) => {
+            el.style.backgroundColor = nickColor(el.dataset.nickBg);
+            el.style.color = nickInk();
+        });
+    }
+
     function paintAuthors(comments) {
         const list = $('authors-list');
         if (!list) return;
@@ -1393,9 +1449,10 @@
         list.innerHTML = rows.map(([name, info]) => {
             const punto = info.score >= 60 ? 'bg-rose-500' : info.score >= 30 ? 'bg-amber-500' : 'bg-emerald-500';
             const inicial = escapeHtml((name || '?').slice(0, 1).toUpperCase());
+            const color = nickColor(name);
             return '<div class="flex items-center gap-2 px-3 py-2">'
-                + '<span class="grid size-8 shrink-0 place-items-center rounded-full bg-stone-200 text-xs font-bold text-stone-700">' + inicial + '</span>'
-                + '<span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-stone-900">@' + escapeHtml(name) + '</span>'
+                + '<span data-nick-bg="' + escapeHtml(name) + '" class="grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold" style="background-color:' + color + ';color:' + nickInk() + '">' + inicial + '</span>'
+                + '<span class="min-w-0 flex-1"><span data-nick="' + escapeHtml(name) + '" class="block truncate text-sm font-bold" style="color:' + color + '">@' + escapeHtml(name) + '</span>'
                 + '<span class="block text-[11px] text-stone-500">Usuario</span></span>'
                 + '<span class="inline-flex items-center gap-1 text-xs tabular-nums text-stone-600"><span class="h-1.5 w-1.5 rounded-full ' + punto + '"></span>' + info.n + '</span></div>';
         }).join('');
@@ -1604,6 +1661,11 @@
         aplicarTema(oscuroInicial ? 'dark' : 'light');
         themeBtn.addEventListener('click', () => {
             aplicarTema(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+            if (currentComments.length) {
+                paintAuthors(currentComments);
+                paintComments();
+            }
+            recolorNicks();
         });
     }
 
@@ -1906,7 +1968,41 @@
         if (preview) preview.classList.add('hidden');
     }
 
-    /** Loader con fases rotativas y barra que se acerca al 100% sin saltos falsos. */
+    const YT_STEP_TITLES = [
+        'Validar enlace',
+        'Descargar comentarios',
+        'Aplicar las heurísticas',
+        'Calcular el riesgo'
+    ];
+
+    /** Pasos del modal, como el modelo: hecho, en curso o pendiente. */
+    function paintYtSteps(index, phases) {
+        const list = $('yt-steps');
+        if (!list) return;
+        list.innerHTML = phases.map((detalle, i) => {
+            const titulo = YT_STEP_TITLES[i] || detalle;
+            const hecho = i < index;
+            const actual = i === index;
+            const marca = hecho
+                ? '<span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-600 text-white"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>'
+                : actual
+                    ? '<span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-500 text-white"><span class="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent"></span></span>'
+                    : '<span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-stone-100 text-xs font-bold text-stone-500">' + (i + 1) + '</span>';
+            const tono = hecho || actual ? 'text-stone-900' : 'text-stone-400';
+            const sub = actual ? '<span class="block text-xs text-stone-500">' + escapeHtml(detalle) + '</span>' : '';
+            return '<li class="flex items-start gap-3">' + marca
+                + '<span class="min-w-0"><span class="block text-sm font-semibold ' + tono + '">' + escapeHtml(titulo) + '</span>' + sub + '</span></li>';
+        }).join('');
+    }
+
+    function setModalBusy(busy) {
+        ['youtube-back', 'yt-cancel', 'yt-modal-backdrop'].forEach((id) => {
+            const el = $(id);
+            if (el) el.disabled = busy;
+        });
+    }
+
+    /** El video se analiza dentro del modal. El archivo usa la franja de la página. */
     function setLoading(active, mode) {
         const source = mode || 'url';
         const isFile = source === 'file';
@@ -1918,47 +2014,64 @@
         isBusy = active;
         btn.disabled = isBusy;
         upBtn.disabled = isBusy || !selectedFile;
+        setModalBusy(active && !isFile);
 
         $('btn-spinner').classList.toggle('hidden', !active || isFile);
         $('upload-spinner').classList.toggle('hidden', !active || !isFile);
         setText('btn-label', active && !isFile ? 'Analizando...' : 'Analizar');
         setText('upload-label', active && isFile ? 'Analizando...' : 'Analizar archivo');
 
-        loader.classList.toggle('hidden', !active);
+        const form = $('analyze-form');
+        const prog = $('yt-progress');
+        if (!isFile) {
+            if (form) form.classList.toggle('hidden', active);
+            if (prog) prog.classList.toggle('hidden', !active);
+            loader.classList.add('hidden');
+            if (active) {
+                const modal = $('yt-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+            }
+        } else {
+            loader.classList.toggle('hidden', !active);
+        }
         if (!active) { stopPhases(); return; }
 
         const realMode = document.body.dataset.mode === 'real';
         const phases = isFile ? UPLOAD_PHASES : (realMode ? PHASES : SIM_PHASES);
         phaseIndex = 0;
         loaderStarted = Date.now();
-        setText('loader-phase', phases[0]);
+        const phaseId = isFile ? 'loader-phase' : 'yt-phase';
+        const pctId = isFile ? 'loader-pct' : 'yt-pct';
+        const barId = isFile ? 'loader-bar' : 'yt-bar';
+        setText(phaseId, phases[0]);
         paintLoaderMascot(phases[0], isFile);
-        animateNumber($('loader-pct'), 0, 0, '%');
+        if (!isFile) paintYtSteps(0, phases);
+        animateNumber($(pctId), 0, 0, '%');
 
         // Cada fase sube el techo de la barra: nunca llega al 100% hasta que
         // el servidor responde de verdad.
         const ceilings = isFile ? [18, 44, 68, 86, 94]
             : (realMode ? [22, 48, 74, 92] : [30, 58, 80, 94]);
         loaderTarget = ceilings[0];
-        advancePhase();
+        animateNumber($(pctId), loaderTarget, 0, '%');
+        setBar(barId, loaderTarget);
 
         phaseTimer = setInterval(() => {
-            phaseIndex = (phaseIndex + 1) % phases.length;
-            setText('loader-phase', phases[phaseIndex]);
+            if (phaseIndex < phases.length - 1) phaseIndex += 1;
+            setText(phaseId, phases[phaseIndex]);
             paintLoaderMascot(phases[phaseIndex], isFile);
-            loaderTarget = ceilings[Math.min(phaseIndex + 1, ceilings.length - 1)];
-            animateNumber($('loader-pct'), loaderTarget, 0, '%');
-            setBar('loader-bar', loaderTarget);
+            if (!isFile) paintYtSteps(phaseIndex, phases);
+            loaderTarget = ceilings[Math.min(phaseIndex, ceilings.length - 1)];
+            animateNumber($(pctId), loaderTarget, 0, '%');
+            setBar(barId, loaderTarget);
         }, 1100);
     }
 
     function stopPhases() {
         if (phaseTimer) { clearInterval(phaseTimer); phaseTimer = null; }
-    }
-
-    function advancePhase() {
-        animateNumber($('loader-pct'), loaderTarget, 0, '%');
-        setBar('loader-bar', loaderTarget);
     }
 
     function bmErrorState(message) {
@@ -1986,7 +2099,7 @@
     }
 
     function paintLoaderMascot(phaseText, isFile) {
-        const img = $('mascot-loader');
+        const img = $(isFile ? 'mascot-loader' : 'mascot-yt');
         if (!img || typeof bmShow !== 'function') return;
         const elapsed = Date.now() - (loaderStarted || Date.now());
         if (elapsed > 8000) { bmShow(img, 'esperando'); return; }
@@ -2292,11 +2405,42 @@
         });
     }
 
+    function stopDetailPlayer() {
+        const player = $('detail-player');
+        if (!player) return;
+        player.classList.add('hidden');
+        player.removeAttribute('src');
+        delete player.dataset.vid;
+    }
+
+    function showDetailPlayer(videoId, title) {
+        const player = $('detail-player');
+        const thumb = $('detail-thumb');
+        if (!player || !videoId) return;
+        if (player.dataset.vid !== videoId) {
+            player.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) + '?rel=0&modestbranding=1';
+            player.dataset.vid = videoId;
+        }
+        player.title = title ? ('Video de YouTube: ' + title) : 'Video de YouTube';
+        player.classList.remove('hidden');
+        if (thumb) thumb.classList.add('hidden');
+    }
+
     function renderSource(data) {
         const s = data.source || {};
         const thumb = $('detail-thumb');
         const link = $('detail-yt');
-        if (thumb && (s.is_upload || s.is_demo || !s.video_id)) thumb.removeAttribute('src');
+        const canPlay = s.video_id && !s.is_upload && !s.is_demo;
+        const fallback = $('detail-fallback');
+        if (fallback) {
+            fallback.classList.toggle('hidden', canPlay);
+            fallback.classList.toggle('grid', !canPlay);
+        }
+        if (!canPlay) stopDetailPlayer();
+        if (thumb && !canPlay) {
+            thumb.classList.add('hidden');
+            thumb.removeAttribute('src');
+        }
         if (link && (s.is_upload || !s.video_id)) link.classList.add('hidden');
 
         // Archivo subido (TikTok, Instagram, X...): la "URL" es el nombre del
@@ -2318,13 +2462,7 @@
         parts.push(plural(data.metrics.total_comments_analyzed || 0, 'comentario analizado', 'comentarios analizados'));
         setText('video-meta', parts.join(' · '));
         setText('results-source-summary', title + ' · ' + plural(data.metrics.total_comments_analyzed || 0, 'comentario', 'comentarios'));
-        if (thumb) {
-            if (s.video_id && !s.is_upload && !s.is_demo) {
-                thumb.src = 'https://img.youtube.com/vi/' + s.video_id + '/hqdefault.jpg';
-            } else {
-                thumb.removeAttribute('src');
-            }
-        }
+        if (canPlay) showDetailPlayer(s.video_id, title);
         if (link) {
             if (s.video_id && !s.is_upload) {
                 link.href = s.url || ('https://www.youtube.com/watch?v=' + s.video_id);
@@ -2461,7 +2599,7 @@
             <article class="px-3 py-2.5 text-[13px] leading-5 hover:bg-stone-50 ${comment.bot_score >= 60 ? 'border-l-2 border-rose-500 bg-rose-50/40' : ''}">
                 <div class="flex items-center gap-2">
                     <span class="inline-flex h-5 shrink-0 items-center rounded px-1.5 text-[11px] font-bold tabular-nums ${scoreColor(comment.bot_score)}" title="${scoreLabel(comment.bot_score)}">${comment.bot_score}%</span>
-                    <span class="min-w-0 truncate font-bold text-stone-900">@${escapeHtml(comment.author)}</span>
+                    <span data-nick="${escapeHtml(comment.author || '')}" class="min-w-0 truncate font-bold" style="color:${nickColor(comment.author)}">@${escapeHtml(comment.author)}</span>
                     ${comment.is_reply ? '<span class="shrink-0 rounded bg-stone-100 px-1 text-[10px] font-semibold text-stone-600">Respuesta</span>' : ''}
                     <span class="ml-auto shrink-0 text-[11px] text-stone-400">${comment.published_at ? formatDate(comment.published_at) : ''}</span>
                 </div>
@@ -2588,7 +2726,7 @@
                 </span>
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-[11px] text-stone-500">
-                        <span class="text-stone-800 font-medium">@${escapeHtml(comment.author)}</span>
+                        <span data-nick="${escapeHtml(comment.author || '')}" class="font-bold" style="color:${nickColor(comment.author)}">@${escapeHtml(comment.author)}</span>
                         ${comment.is_reply ? ' · respuesta' : ''}
                     </p>
                     <p class="mt-0.5 truncate text-sm text-stone-800">${escapeHtml(comment.text_preview)}</p>
@@ -2644,6 +2782,7 @@
     function clearResults() {
         const results = $('results');
         if (results) results.classList.add('hidden');
+        stopDetailPlayer();
         const analysisId = $('analysis-id');
         if (analysisId) analysisId.textContent = '';
         const errorBox = $('error-box');
