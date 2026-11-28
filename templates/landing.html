@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BotMeter · ¿Bot o humano?</title>
+    <meta name="description" content="Pega un video y descubre cuántos comentarios son bots. YouTube, TikTok, Instagram, X y más.">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        try {
+            var temaGuardado = localStorage.getItem('bm-tema');
+            if (temaGuardado !== 'light' && temaGuardado !== 'dark') {
+                temaGuardado = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            if (temaGuardado === 'dark') document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = temaGuardado === 'dark' ? 'dark' : 'light';
+        } catch (e) {}
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="theme-color" content="#102A2E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styless.css?v=20261128e">
+    <link rel="stylesheet" href="/static/tailwind.css">
+    <link rel="stylesheet" href="/css/botmeter-marca.css">
+</head>
+<body class="min-h-screen overflow-x-hidden bg-[#fafaf9] text-stone-800 antialiased">
+
+<a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">Saltar al contenido</a>
+
+<!-- Cabecera mínima -->
+<header class="absolute inset-x-0 top-0 z-30">
+    <div class="mx-auto flex h-20 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <a href="/" class="flex items-center" aria-label="BotMeter · Inicio">
+            <img src="/logos/logo-horizontal-color.svg" alt="BotMeter" class="bm-logo bm-logo--wide bm-logo--color h-9 w-auto" width="84" height="36">
+            <img src="/logos/logo-horizontal-blanco.svg" alt="BotMeter" class="bm-logo bm-logo--wide bm-logo--blanco h-9 w-auto" width="84" height="36">
+            <img src="/logos/logo-icono-color.svg" alt="BotMeter" class="bm-logo bm-logo--icon bm-logo--color h-9 w-auto" width="42" height="36">
+            <img src="/logos/logo-icono-blanco.svg" alt="BotMeter" class="bm-logo bm-logo--icon bm-logo--blanco h-9 w-auto" width="42" height="36">
+        </a>
+        <div class="flex items-center gap-2">
+            <button type="button" id="lp-theme" aria-label="Cambiar tema" class="grid size-10 place-items-center rounded-full text-stone-600 transition hover:bg-stone-200/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                <svg id="lp-moon" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"/></svg>
+                <svg id="lp-sun" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            </button>
+            <a href="/probar" class="inline-flex h-10 items-center rounded-full bg-stone-900 px-5 text-sm font-semibold text-white transition hover:bg-brand-500">Probar</a>
+        </div>
+    </div>
+</header>
+
+<main id="contenido">
+
+    <!-- HERO -->
+    <section class="relative isolate overflow-hidden pb-20 pt-28 sm:pt-32 lg:pb-28">
+        <!-- Confeti de puntos decorativos -->
+        <span class="absolute left-[8%] top-40 -z-10 h-3 w-3 rounded-full bg-brand-500/70 lp-float"></span>
+        <span class="absolute left-[44%] top-24 -z-10 h-2 w-2 rounded-full bg-teal-700/50 lp-float-2"></span>
+        <span class="absolute bottom-24 left-[30%] -z-10 h-4 w-4 rounded-full border-2 border-brand-400 lp-float-3"></span>
+
+        <div class="mx-auto grid max-w-6xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-2">
+            <div class="anim-up text-center lg:text-left">
+                <h1 class="font-display text-5xl font-extrabold leading-[1.02] tracking-tight text-stone-900 sm:text-6xl lg:text-7xl">
+                    ¿Bot o<br>
+                    <span class="lp-mark text-brand-500">humano?
+                        <svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 50 4, 120 4, 197 12" fill="none" stroke="#ff5c35" stroke-opacity=".35" stroke-width="7" stroke-linecap="round"/></svg>
+                    </span>
+                </h1>
+                <p class="mx-auto mt-6 max-w-md text-lg text-stone-600 lg:mx-0">
+                    Pega un video. Boti escucha los comentarios y te dice quién es real.
+                </p>
+                <div class="mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+                    <a href="/probar" class="group inline-flex h-14 items-center gap-2 rounded-full bg-brand-500 pl-7 pr-5 text-base font-bold text-white shadow-[0_14px_30px_-12px_rgba(255,92,53,.7)] transition hover:-translate-y-0.5 hover:bg-brand-600">
+                        Probar gratis
+                        <span class="grid size-8 place-items-center rounded-full bg-white/20 transition group-hover:translate-x-0.5">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </span>
+                    </a>
+                    <a href="/probar?modo=demo" class="inline-flex h-14 items-center gap-2 rounded-full px-5 text-base font-semibold text-stone-700 transition hover:text-brand-600">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                        Ver demo
+                    </a>
+                </div>
+            </div>
+
+            <!-- Ilustración principal -->
+            <div class="relative mx-auto aspect-square w-full max-w-[520px] anim-scale">
+                <div class="lp-blob lp-blob--peach inset-[6%]"></div>
+                <div class="lp-blob lp-blob--cream inset-[14%]" style="animation-delay:-5s"></div>
+                <img src="/animacion/v4/01-saludo.gif" alt="Boti, la mascota de BotMeter, saluda" width="360" height="360"
+                     class="absolute inset-[12%] h-[76%] w-[76%] object-contain">
+
+                <span class="lp-bubble lp-float left-0 top-[18%]" style="--lp-rot:-6deg">
+                    <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> Humano
+                </span>
+                <span class="lp-bubble lp-float-2 right-0 top-[38%]" style="--lp-rot:5deg">
+                    <span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span> Bot 94%
+                </span>
+                <span class="lp-bubble lp-float-3 bottom-[10%] left-[10%]" style="--lp-rot:-3deg">
+                    <svg class="bm-yt-play h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> 10.000 comentarios
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRES PASOS -->
+    <section class="relative py-16 sm:py-24">
+        <h2 class="text-center font-display text-4xl font-extrabold tracking-tight text-stone-900 sm:text-5xl">Así de fácil</h2>
+
+        <div class="relative mx-auto mt-14 max-w-6xl px-5 sm:px-8">
+            <!-- Camino punteado que une los pasos -->
+            <svg class="pointer-events-none absolute inset-x-0 top-20 hidden h-24 w-full md:block" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+                <path class="lp-squiggle" d="M150 60 C 300 -10, 380 110, 500 50 S 720 -10, 850 60" fill="none" stroke="#ff5c35" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+
+            <ol class="relative grid gap-14 md:grid-cols-3 md:gap-6">
+                <li class="flex flex-col items-center text-center">
+                    <div class="lp-mascot relative size-52">
+                        <div class="lp-blob lp-blob--mint inset-3"></div>
+                        <img src="/animacion/v4/03-buscando.gif" alt="" width="208" height="208" loading="lazy" class="relative h-full w-full object-contain">
+                        <span class="absolute -left-1 top-3 grid size-10 place-items-center rounded-full bg-stone-900 font-display text-lg font-bold text-white">1</span>
+                    </div>
+                    <h3 class="mt-4 font-display text-2xl font-bold text-stone-900">Pega el enlace</h3>
+                    <p class="mt-1 text-stone-500">O sube un CSV de cualquier red.</p>
+                </li>
+                <li class="flex flex-col items-center text-center">
+                    <div class="lp-mascot relative size-52">
+                        <div class="lp-blob lp-blob--peach inset-3" style="animation-delay:-4s"></div>
+                        <img src="/animacion/v4/02-analizando.gif" alt="" width="208" height="208" loading="lazy" class="relative h-full w-full object-contain">
+                        <span class="absolute -left-1 top-3 grid size-10 place-items-center rounded-full bg-stone-900 font-display text-lg font-bold text-white">2</span>
+                    </div>
+                    <h3 class="mt-4 font-display text-2xl font-bold text-stone-900">Boti escucha</h3>
+                    <p class="mt-1 text-stone-500">Revisa cada comentario en segundos.</p>
+                </li>
+                <li class="flex flex-col items-center text-center">
+                    <div class="lp-mascot relative size-52">
+                        <div class="lp-blob lp-blob--sand inset-3" style="animation-delay:-8s"></div>
+                        <img src="/animacion/v4/11-celebracion.gif" alt="" width="208" height="208" loading="lazy" class="relative h-full w-full object-contain">
+                        <span class="absolute -left-1 top-3 grid size-10 place-items-center rounded-full bg-stone-900 font-display text-lg font-bold text-white">3</span>
+                    </div>
+                    <h3 class="mt-4 font-display text-2xl font-bold text-stone-900">Tú decides</h3>
+                    <p class="mt-1 text-stone-500">Ves quién es bot y por qué.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- MEDIDOR: banda a sangre con ondas -->
+    <section class="relative overflow-hidden bg-brand-50 py-24 sm:py-32">
+        <svg class="absolute inset-x-0 top-0 h-12 w-full" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path class="lp-wave" fill="#fafaf9" d="M0 0h1440v20c-240 40-480 40-720 10S240-10 0 30z"/></svg>
+        <svg class="absolute inset-x-0 bottom-0 h-12 w-full" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path class="lp-wave" fill="#fafaf9" d="M0 60h1440V30c-240-40-480-30-720 0S240 50 0 20z"/></svg>
+
+        <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-2">
+            <div class="relative mx-auto aspect-square w-full max-w-[440px]">
+                <div class="lp-blob lp-blob--cream inset-[4%]"></div>
+                <img src="/animacion/v4/10-medidor.gif" alt="Boti con el medidor de humano a bot" width="380" height="380" loading="lazy"
+                     class="absolute inset-[8%] h-[84%] w-[84%] object-contain">
+            </div>
+
+            <div class="text-center lg:text-left">
+                <h2 class="font-display text-4xl font-extrabold tracking-tight text-stone-900 sm:text-5xl">
+                    9 pistas para<br class="hidden sm:block"> cazar bots
+                </h2>
+                <div class="mt-8 flex flex-wrap justify-center gap-2.5 lg:justify-start">
+                    <span class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-rose-600 shadow-sm">Spam y enlaces</span>
+                    <span class="rotate-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-blue-600 shadow-sm">Nombres en serie</span>
+                    <span class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-fuchsia-600 shadow-sm">Copia y pega</span>
+                    <span class="-rotate-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-amber-600 shadow-sm">Ráfagas</span>
+                    <span class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-sky-600 shadow-sm">Elogios vacíos</span>
+                    <span class="rotate-1 rounded-full bg-white px-4 py-2 text-sm font-semibold text-teal-600 shadow-sm">MAYÚSCULAS!!!</span>
+                    <span class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-emerald-600 shadow-sm">Exceso de iconos</span>
+                    <span class="-rotate-1 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm">Texto raro</span>
+                    <span class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand-600 shadow-sm">Cero interacción</span>
+                </div>
+                <a href="/probar?modo=reglas" class="mt-8 inline-flex items-center gap-1.5 font-semibold text-brand-600 hover:underline">
+                    Ver cómo pesa cada una
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- DESFILE DE GESTOS -->
+    <section class="py-20 sm:py-28">
+        <h2 class="px-5 text-center font-display text-4xl font-extrabold tracking-tight text-stone-900 sm:text-5xl">Un gesto para cada caso</h2>
+
+        <div class="mx-auto mt-12 flex max-w-6xl snap-x gap-4 overflow-x-auto px-5 pb-4 sm:px-8 md:grid md:grid-cols-6 md:overflow-visible">
+            <figure class="lp-mascot flex shrink-0 snap-center flex-col items-center">
+                <div class="relative size-36"><div class="lp-blob lp-blob--mint inset-2"></div><img src="/animacion/v4/05-humano-verificado.gif" alt="" width="144" height="144" loading="lazy" class="relative h-full w-full object-contain"></div>
+                <figcaption class="mt-2 text-sm font-semibold text-stone-600">Humano</figcaption>
+            </figure>
+            <figure class="lp-mascot flex shrink-0 snap-center flex-col items-center md:mt-10">
+                <div class="relative size-36"><div class="lp-blob lp-blob--peach inset-2" style="animation-delay:-3s"></div><img src="/animacion/v4/04-bot-detectado.gif" alt="" width="144" height="144" loading="lazy" class="relative h-full w-full object-contain"></div>
+                <figcaption class="mt-2 text-sm font-semibold text-stone-600">Bot</figcaption>
+            </figure>
+            <figure class="lp-mascot flex shrink-0 snap-center flex-col items-center">
+                <div class="relative size-36"><div class="lp-blob lp-blob--sand inset-2" style="animation-delay:-6s"></div><img src="/animacion/v5/16-furioso-spam.gif" alt="" width="144" height="144" loading="lazy" class="relative h-full w-full object-contain"></div>
+                <figcaption class="mt-2 text-sm font-semibold text-stone-600">Spam</figcaption>
+            </figure>
+            <figure class="lp-mascot flex shrink-0 snap-center flex-col items-center md:mt-10">
+                <div class="relative size-36"><div class="lp-blob lp-blob--cream inset-2" style="animation-delay:-9s"></div><img src="/animacion/v4/12-pensando.gif" alt="" width="144" height="144" loading="lazy" class="relative h-full w-full object-contain"></div>
+                <figcaption class="mt-2 text-sm font-semibold text-stone-600">Pensando</figcaption>
+            </figure>
+            <figure class="lp-mascot flex shrink-0 snap-center flex-col items-center">
+                <div class="relative size-36"><div class="lp-blob lp-blob--mint inset-2" style="animation-delay:-2s"></div><img src="/animacion/v5/20-consejo-tip.gif" alt="" width="144" height="144" loading="lazy" class="relative h-full w-full object-contain"></div>
+                <figcaption class="mt-2 text-sm font-semibold text-stone-600">Consejo</figcaption>
+            </figure>
+            <figure class="lp-mascot flex shrink-0 snap-center flex-col items-center md:mt-10">
+                <div class="relative size-36"><div class="lp-blob lp-blob--peach inset-2" style="animation-delay:-7s"></div><img src="/animacion/v5/14-durmiendo.gif" alt="" width="144" height="144" loading="lazy" class="relative h-full w-full object-contain"></div>
+                <figcaption class="mt-2 text-sm font-semibold text-stone-600">Descanso</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section class="relative overflow-hidden bg-brand-500 pb-20 pt-28 text-white">
+        <svg class="absolute inset-x-0 top-0 h-14 w-full" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path class="lp-wave" fill="#fafaf9" d="M0 0h1440v24c-200 36-460 36-720 6S220-6 0 34z"/></svg>
+        <span class="absolute right-[12%] top-24 h-4 w-4 rounded-full bg-white/40 lp-float"></span>
+        <span class="absolute bottom-16 left-[8%] h-6 w-6 rounded-full border-2 border-white/50 lp-float-2"></span>
+
+        <div class="relative mx-auto flex max-w-5xl flex-col items-center gap-8 px-5 text-center sm:px-8 md:flex-row md:text-left">
+            <div class="relative size-56 shrink-0 sm:size-64">
+                <div class="lp-blob lp-blob--cream inset-2"></div>
+                <img src="/animacion/v4/11-celebracion.gif" alt="Boti celebra" width="256" height="256" loading="lazy" class="relative h-full w-full object-contain">
+            </div>
+            <div>
+                <h2 class="font-display text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">¿Listo para<br>escuchar?</h2>
+                <a href="/probar" class="mt-7 inline-flex h-14 items-center gap-2 rounded-full bg-white px-8 text-base font-bold text-stone-900 shadow-lg transition hover:-translate-y-0.5">
+                    Probar BotMeter
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <p class="relative mt-16 text-center text-xs text-white/70">BotMeter · Estimación orientativa, no verificación de identidad.</p>
+    </section>
+</main>
+
+<script>
+(function () {
+    var btn = document.getElementById('lp-theme');
+    var moon = document.getElementById('lp-moon');
+    var sun = document.getElementById('lp-sun');
+    function paint() {
+        var dark = document.documentElement.classList.contains('dark');
+        moon.classList.toggle('hidden', dark);
+        sun.classList.toggle('hidden', !dark);
+        btn.setAttribute('aria-label', dark ? 'Usar modo claro' : 'Usar modo oscuro');
+    }
+    paint();
+    btn.addEventListener('click', function () {
+        var dark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        try { localStorage.setItem('bm-tema', dark ? 'dark' : 'light'); } catch (e) {}
+        paint();
+    });
+})();
+</script>
+</body>
+</html>

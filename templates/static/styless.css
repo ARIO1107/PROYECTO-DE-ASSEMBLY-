@@ -507,6 +507,61 @@ html.dark .carrusel-pista { background: #1c1917; }
 }
 .explorar-entrada { animation: fadeUp .45s cubic-bezier(.16, 1, .3, 1) both; }
 
+/* --- Landing ilustrativa: formas orgánicas, mascota protagonista, poco texto --- */
+.lp-blob {
+    position: absolute;
+    border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
+    animation: lpMorph 14s ease-in-out infinite;
+}
+.lp-blob--cream { background: #fff1e6; }
+.lp-blob--peach { background: #ffe0d1; }
+.lp-blob--mint  { background: #e3f1ee; }
+.lp-blob--sand  { background: #f6efe3; }
+@keyframes lpMorph {
+    0%, 100% { border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; }
+    50%      { border-radius: 44% 56% 46% 54% / 56% 44% 58% 42%; }
+}
+/* La mascota tiene trazo #102A2E: en oscuro las manchas siguen claras para que se lea. */
+html.dark .lp-blob--cream { background: #fbe9dc; }
+html.dark .lp-blob--peach { background: #f9d6c6; }
+html.dark .lp-blob--mint  { background: #d9ebe7; }
+html.dark .lp-blob--sand  { background: #f1e8da; }
+
+.lp-float   { animation: lpFloat 5s ease-in-out infinite; }
+.lp-float-2 { animation: lpFloat 6.5s ease-in-out -2s infinite; }
+.lp-float-3 { animation: lpFloat 5.8s ease-in-out -4s infinite; }
+@keyframes lpFloat {
+    0%, 100% { transform: translateY(0) rotate(var(--lp-rot, 0deg)); }
+    50%      { transform: translateY(-10px) rotate(var(--lp-rot, 0deg)); }
+}
+
+.lp-bubble {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    border-radius: 999px;
+    padding: .5rem .9rem;
+    font-size: .8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    background: #fff;
+    color: #1c1917;
+    box-shadow: 0 10px 30px -12px rgba(16, 42, 46, .35);
+}
+html.dark .lp-bubble { background: #292524; color: #fafaf9; }
+
+.lp-squiggle { stroke-dasharray: 6 9; animation: lpDash 18s linear infinite; }
+@keyframes lpDash { to { stroke-dashoffset: -300; } }
+
+.lp-mascot { transition: transform .35s var(--ease-spring); }
+.lp-mascot:hover { transform: translateY(-8px) rotate(-3deg) scale(1.04); }
+
+.lp-mark { position: relative; white-space: nowrap; }
+.lp-mark svg { position: absolute; left: -2%; bottom: -.18em; width: 104%; height: .42em; }
+
+html.dark .lp-wave { fill: #121110; }
+
 /* --- Respeto a la preferencia del sistema --- */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {

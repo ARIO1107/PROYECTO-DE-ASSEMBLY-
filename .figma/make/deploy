@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+npm ci
+npm run build
+[[ -d "public" ]] || {
+  echo "Expected build output at public" >&2
+  exit 1
+}
+figma make deploy --build-dir "public"

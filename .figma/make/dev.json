@@ -1,0 +1,4 @@
+{
+  "installOn": ["requirements.txt", "package.json", "package-lock.json"],
+  "restartOn": ["app.py"]
+}

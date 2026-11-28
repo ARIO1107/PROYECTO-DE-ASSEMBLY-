@@ -1,0 +1,10 @@
+{
+  "description": "Landing page that showcases the site’s content through animated GIFs and modern design, helping visitors quickly explore what it offers.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
