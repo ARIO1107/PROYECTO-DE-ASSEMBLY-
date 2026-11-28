@@ -63,7 +63,8 @@ from urllib.parse import parse_qs, urlparse
 import pandas as pd
 import requests
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import AliasChoices, BaseModel, Field, field_validator
@@ -3011,10 +3012,69 @@ app = FastAPI(
     default_response_class=Utf8JSONResponse,
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+
+PUBLIC_DIR = BASE_DIR / "public"
+if (PUBLIC_DIR / "animacion").is_dir():
+    app.mount("/animacion", StaticFiles(directory=str(PUBLIC_DIR / "animacion")), name="animacion")
+if (PUBLIC_DIR / "logos").is_dir():
+    app.mount("/logos", StaticFiles(directory=str(PUBLIC_DIR / "logos")), name="logos")
+if (PUBLIC_DIR / "css").is_dir():
+    app.mount("/css", StaticFiles(directory=str(PUBLIC_DIR / "css")), name="css")
+if (PUBLIC_DIR / "js").is_dir():
+    app.mount("/js", StaticFiles(directory=str(PUBLIC_DIR / "js")), name="js")
+
 if STATIC_DIR.is_dir():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
-elif (BASE_DIR / "public" / "static").is_dir():
-    app.mount("/static", StaticFiles(directory=str(BASE_DIR / "public" / "static")), name="static")
+elif (PUBLIC_DIR / "static").is_dir():
+    app.mount("/static", StaticFiles(directory=str(PUBLIC_DIR / "static")), name="static")
+
+
+def _public_file(name: str) -> FileResponse:
+    path = PUBLIC_DIR / name
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Not found")
+    return FileResponse(path)
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon_ico() -> FileResponse:
+    return _public_file("favicon.ico")
+
+
+@app.get("/favicon.svg", include_in_schema=False)
+async def favicon_svg() -> FileResponse:
+    return _public_file("favicon.svg")
+
+
+@app.get("/favicon-16.png", include_in_schema=False)
+async def favicon_16() -> FileResponse:
+    return _public_file("favicon-16.png")
+
+
+@app.get("/favicon-32.png", include_in_schema=False)
+async def favicon_32() -> FileResponse:
+    return _public_file("favicon-32.png")
+
+
+@app.get("/apple-touch-icon-180.png", include_in_schema=False)
+async def apple_touch() -> FileResponse:
+    return _public_file("apple-touch-icon-180.png")
+
+
+@app.get("/icon-192.png", include_in_schema=False)
+async def icon_192() -> FileResponse:
+    return _public_file("icon-192.png")
+
+
+@app.get("/icon-512.png", include_in_schema=False)
+async def icon_512() -> FileResponse:
+    return _public_file("icon-512.png")
+
+
+@app.get("/site.webmanifest", include_in_schema=False)
+async def webmanifest() -> FileResponse:
+    return _public_file("site.webmanifest")
 
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 

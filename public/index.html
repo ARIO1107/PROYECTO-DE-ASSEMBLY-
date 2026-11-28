@@ -16,7 +16,13 @@
             document.documentElement.style.colorScheme = temaGuardado === 'dark' ? 'dark' : 'light';
         } catch (e) {}
     </script>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff5c35'/%3E%3Cpath d='M21 19h22l-9 26h-7l-6-19h-3v-5h9l2 8 2-8z' fill='white'/%3E%3C/svg%3E">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="theme-color" content="#102A2E">
 
     <!-- Tipografías: Outfit (titulares) + Plus Jakarta Sans (interfaz) + JetBrains Mono (monoespaciado) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,6 +38,7 @@
          la raíz del dominio. -->
     <link rel="stylesheet" href="static/styless.css">
     <link rel="stylesheet" href="static/tailwind.css">
+    <link rel="stylesheet" href="/css/botmeter-marca.css">
 </head>
 
 <body class="flex h-dvh flex-col overflow-hidden bg-[#fafaf9] text-stone-800 antialiased selection:bg-brand-500/25" data-mode="simulated">
@@ -41,14 +48,11 @@
 
 <!-- ===================== BARRA SUPERIOR ===================== -->
 <header class="relative z-30 flex h-[50px] shrink-0 items-center gap-2 border-b border-stone-200 bg-white px-2 shadow-[0_1px_2px_rgba(28,25,23,.06)] sm:px-3">
-    <div id="header-home" role="button" tabindex="0" class="flex shrink-0 items-center gap-2 rounded p-1 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" aria-label="BotMeter. Inicio">
-        <span class="grid h-8 w-8 place-items-center rounded-md bg-brand-500 text-white">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 7h10v4H7zM7 13h7v4H7z" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>
-        </span>
-        <span class="hidden sm:block">
-            <span class="block text-sm font-bold leading-none tracking-tight text-stone-900 font-display">BotMeter</span>
-            <span class="mt-0.5 block text-[11px] leading-none text-stone-500">Comentarios</span>
-        </span>
+    <div id="header-home" role="button" tabindex="0" class="bm-logo-safe flex shrink-0 items-center rounded hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" aria-label="BotMeter. Inicio">
+        <img src="/logos/logo-horizontal-color.svg" alt="BotMeter" class="bm-logo bm-logo--wide bm-logo--color h-8 w-auto" width="75" height="32">
+        <img src="/logos/logo-horizontal-blanco.svg" alt="BotMeter" class="bm-logo bm-logo--wide bm-logo--blanco h-8 w-auto" width="75" height="32">
+        <img src="/logos/logo-icono-color.svg" alt="BotMeter" class="bm-logo bm-logo--icon bm-logo--color h-8 w-auto" width="38" height="32">
+        <img src="/logos/logo-icono-blanco.svg" alt="BotMeter" class="bm-logo bm-logo--icon bm-logo--blanco h-8 w-auto" width="38" height="32">
     </div>
     <button type="button" id="nav-explorar" data-nav="welcome" aria-current="page" class="nav-link ml-1 hidden rounded px-2 py-1 text-lg font-semibold text-brand-600 hover:text-brand-700 md:block">Explorar</button>
 
@@ -170,9 +174,9 @@
     <div id="view-welcome">
         <div class="mx-auto max-w-[1600px] px-4 pb-12 sm:px-6 lg:px-8">
             <div id="explore-empty" class="explorar-entrada flex min-h-[70vh] flex-col items-center justify-center gap-4 px-6 py-16 text-center">
-                <span class="grid size-16 place-items-center rounded-full bg-brand-50 text-brand-600">
-                    <svg class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.8 15.5v-7l6.2 3.5-6.2 3.5z"/></svg>
-                </span>
+                <div id="mascot-welcome-wrap" class="bm-mascota-wrap mx-auto">
+                    <img id="mascot-welcome" class="bm-mascota" width="160" height="160" alt="BotMeter te saluda" decoding="async">
+                </div>
                 <h1 class="font-display text-2xl font-bold text-stone-900">Analiza tu primer video</h1>
                 <p class="max-w-md text-sm leading-relaxed text-stone-500">Pega el enlace de un video público. El análisis queda en este navegador para compararlo con el siguiente.</p>
                 <button type="button" id="empty-analizar" class="inline-flex h-11 items-center gap-2 rounded-md bg-brand-500 px-4 text-sm font-semibold text-white hover:bg-brand-600">
@@ -202,6 +206,12 @@
                     <ul id="explore-levels" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"></ul>
                 </section>
             </div>
+            <footer class="mt-10 flex justify-center border-t border-stone-200 py-6">
+                <div class="bm-logo-safe">
+                    <img src="/logos/logo-horizontal-color.svg" alt="BotMeter" class="bm-logo bm-logo--footer bm-logo--color" width="120" height="51">
+                    <img src="/logos/logo-horizontal-blanco.svg" alt="BotMeter" class="bm-logo bm-logo--footer bm-logo--blanco" width="120" height="51">
+                </div>
+            </footer>
         </div>
     </div>
 
@@ -310,7 +320,12 @@
     </div>
 
     <!-- ===================== ERROR ===================== -->
-    <div id="error-box" class="mt-6 hidden rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800"></div>
+    <div id="error-box" class="mt-6 hidden rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800">
+        <div class="flex items-center gap-4">
+            <img id="mascot-error" class="bm-mascota bm-mascota--sm shrink-0" alt="" width="96" height="96" decoding="async">
+            <div id="error-text"></div>
+        </div>
+    </div>
 
     <!-- ===================== AVISO ===================== -->
     <div id="warning-box" class="mt-6 hidden rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800"></div>
@@ -318,13 +333,7 @@
     <!-- ===================== LOADER ===================== -->
     <section id="loader" class="card anim-up mt-6 hidden" style="animation-delay:.04s">
         <div class="flex flex-col items-center gap-4 py-4 text-center sm:flex-row sm:text-left">
-            <div class="relative grid h-14 w-14 shrink-0 place-items-center">
-                <div class="absolute inset-0 rounded-full bg-brand-500/15 halo" style="--rg: 255, 92, 53"></div>
-                <svg class="h-8 w-8 animate-spin text-brand-500" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity=".2" stroke-width="2.5"/>
-                    <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-            </div>
+            <img id="mascot-loader" class="bm-mascota bm-mascota--sm shrink-0" alt="Analizando comentarios" width="96" height="96" decoding="async">
             <div class="min-w-0 flex-1">
                 <p class="text-[10px] uppercase tracking-widest text-stone-500">Procesando</p>
                 <p id="loader-phase" class="mt-1 truncate text-sm font-medium text-stone-900 font-display">Conectando con YouTube API...</p>
@@ -343,7 +352,7 @@
             <div class="relative p-6 sm:p-8">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <span class="h-2.5 w-2.5 rounded-full bg-rose-500 breath"></span>
+                    <img id="mascot-demo" class="bm-avatar" alt="" width="40" height="40" decoding="async">
                     <div>
                         <p class="text-sm font-bold text-stone-900 font-display">Muro de moderación en directo</p>
                         <p id="demo-status" class="text-[11px] text-stone-500">Conectando con el stream...</p>
@@ -406,7 +415,7 @@
         <article id="detail-hero" class="overflow-hidden rounded-md border border-stone-200 bg-white">
             <div class="relative aspect-video max-h-72 bg-stone-900">
                 <img id="detail-thumb" alt="" class="h-full w-full object-cover">
-                <a id="detail-yt" href="https://www.youtube.com" target="_blank" rel="noopener" class="absolute bottom-3 right-3 inline-flex h-9 items-center rounded-full bg-black/75 px-3 text-sm font-semibold text-white">Mirar en YouTube</a>
+                <a id="detail-yt" href="https://www.youtube.com" target="_blank" rel="noopener" class="absolute bottom-3 right-3 inline-flex h-9 items-center rounded-full bg-black/75 px-3 text-sm font-semibold text-white"><svg class="bm-yt-play mr-1.5 h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>Mirar en YouTube</a>
             </div>
             <div class="flex flex-wrap items-center gap-3 p-4">
                 <div class="min-w-0 flex-1">
@@ -439,7 +448,8 @@
                         <span id="verdict-risk-pill" class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full border">Riesgo Bajo</span>
                     </div>
 
-                    <div class="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-10">
+                    <div class="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-8">
+                        <img id="mascot-verdict" class="bm-mascota bm-mascota--sm shrink-0" alt="" width="96" height="96" decoding="async">
                         <div class="relative h-36 w-36 shrink-0">
                             <svg viewBox="0 0 120 120" class="relative h-full w-full -rotate-90">
                                 <defs>
@@ -461,6 +471,7 @@
                                 </div>
                             </div>
                         </div>
+                        <img id="mascot-meter" class="bm-mascota bm-mascota--sm hidden shrink-0" alt="Medidor de riesgo" width="96" height="96" decoding="async">
                         <div class="flex-1 space-y-4 text-center sm:text-left">
                             <div id="risk-badge" class="risk-chip inline-flex rounded-xl border px-4 py-2" data-risk="low">
                                 <span id="risk-label" class="text-xs font-semibold uppercase tracking-wider">—</span>
@@ -626,7 +637,7 @@
     <section id="rules-panel" role="dialog" aria-modal="true" aria-labelledby="titulo-reglas"
              class="panel-entrada fixed bottom-0 right-0 top-[50px] z-20 flex w-full flex-col border-l border-stone-200 bg-white shadow-[-12px_0_32px_rgba(28,25,23,.12)] sm:w-[440px]">
         <header class="flex h-12 shrink-0 items-center gap-2 border-b border-stone-200 px-4">
-            <svg class="h-4 w-4 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.2" fill="currentColor" stroke="none"/><circle cx="15" cy="16" r="2.2" fill="currentColor" stroke="none"/></svg>
+            <img id="mascot-rules" class="bm-avatar" alt="" width="40" height="40" decoding="async">
             <h2 id="titulo-reglas" class="text-sm font-bold text-stone-900">Reglas de detección</h2>
             <button type="button" id="rules-close" aria-label="Cerrar" class="ml-auto flex size-8 items-center justify-center rounded hover:bg-stone-100">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
@@ -725,16 +736,7 @@
     <section id="ai-panel" aria-label="Asistente boti" class="hidden w-[22.5rem] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl shadow-stone-900/10 anim-pop">
         <header class="flex items-center justify-between gap-3 border-b border-stone-100 bg-stone-50/90 px-4 py-3">
             <div class="flex items-center gap-2.5">
-                <span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-500/15 text-brand-700">
-                    <svg class="h-4.5 w-4.5" width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M16 4v3.5"/><circle cx="16" cy="3.2" r="1.6" fill="currentColor" stroke="none"/>
-                        <rect x="5.5" y="8" width="21" height="15.5" rx="5"/>
-                        <path d="M16 23.5V27"/><path d="M11 27h10"/>
-                        <circle cx="12" cy="15" r="1.8" fill="currentColor" stroke="none"/>
-                        <circle cx="20" cy="15" r="1.8" fill="currentColor" stroke="none"/>
-                        <path d="M12.5 19.5h7"/>
-                    </svg>
-                </span>
+                <img id="mascot-ai-panel" class="bm-avatar" alt="" width="40" height="40" decoding="async">
                 <div>
                     <p class="text-sm font-bold leading-tight text-stone-900 font-display">boti</p>
                     <p class="text-[10px] leading-tight text-stone-500 flex items-center gap-1">
@@ -781,14 +783,7 @@
 
     <button type="button" id="ai-open" aria-label="Abrir asistente boti"
             class="relative grid h-14 w-14 place-items-center rounded-full border border-stone-200 bg-white text-brand-500 shadow-xl shadow-stone-900/10 transition hover:border-brand-500/40 hover:text-brand-700 active:scale-95">
-        <svg class="h-7 w-7" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M16 4v3.5"/><circle cx="16" cy="3.2" r="1.6" fill="currentColor" stroke="none"/>
-            <rect x="5.5" y="8" width="21" height="15.5" rx="5"/>
-            <path d="M16 23.5V27"/><path d="M11 27h10"/>
-            <circle cx="12" cy="15" r="1.8" fill="currentColor" stroke="none"/>
-            <circle cx="20" cy="15" r="1.8" fill="currentColor" stroke="none"/>
-            <path d="M12.5 19.5h7"/>
-        </svg>
+        <img id="mascot-ai-btn" class="bm-avatar" alt="" width="40" height="40" decoding="async">
         <span id="ai-gear" class="hidden absolute -left-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full border border-amber-300 bg-white text-amber-600 shadow-md">
             <svg class="ai-spin h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
@@ -799,6 +794,7 @@
     </button>
 </div>
 
+<script src="/js/botmeter-mascota.js"></script>
 <script>
     // ==================================================================
     // Logica del frontend (JS vanilla: cero build step).
@@ -963,6 +959,11 @@
 
     let phaseTimer = null;
     let phaseIndex = 0;
+    let loaderStarted = 0;
+    let verdictTimer = null;
+    let idleSleepTimer = null;
+    let idleExpireTimer = null;
+    let aiMascotTimer = null;
     let loaderTarget = 0;
     let demoSource = null;
 
@@ -1440,6 +1441,10 @@
         const sol = $('theme-icon-light');
         if (luna) luna.classList.toggle('hidden', oscuro);
         if (sol) sol.classList.toggle('hidden', !oscuro);
+        if (typeof paintWelcomeMascot === 'function') {
+            const actual = ($('mascot-welcome') && $('mascot-welcome').dataset.bmState) || 'welcome';
+            paintWelcomeMascot(actual);
+        }
     }
 
     function goTo(view) {
@@ -1473,6 +1478,8 @@
         });
         const rail = $('side-rail');
         if (rail) rail.classList.toggle('is-off', view !== 'welcome');
+        if (view === 'welcome' && typeof resetMascotIdle === 'function') resetMascotIdle();
+        else if (typeof pauseWelcomeMascot === 'function') pauseWelcomeMascot();
     }
 
     // Cada red tiene su propia ventana en la vista 'others': elegir una red
@@ -1540,6 +1547,8 @@
         if (!root) return;
         root.classList.toggle('hidden', !abierto);
         if (btn) btn.setAttribute('aria-pressed', abierto ? 'true' : 'false');
+        const tip = $('mascot-rules');
+        if (abierto && tip && typeof bmShow === 'function') bmShow(tip, 'ayuda', 'svg');
     }
     const rulesBtn = $('rules-btn');
     if (rulesBtn) rulesBtn.addEventListener('click', () => setRules(rulesBtn.getAttribute('aria-pressed') !== 'true'));
@@ -1921,7 +1930,9 @@
         const realMode = document.body.dataset.mode === 'real';
         const phases = isFile ? UPLOAD_PHASES : (realMode ? PHASES : SIM_PHASES);
         phaseIndex = 0;
+        loaderStarted = Date.now();
         setText('loader-phase', phases[0]);
+        paintLoaderMascot(phases[0], isFile);
         animateNumber($('loader-pct'), 0, 0, '%');
 
         // Cada fase sube el techo de la barra: nunca llega al 100% hasta que
@@ -1934,6 +1945,7 @@
         phaseTimer = setInterval(() => {
             phaseIndex = (phaseIndex + 1) % phases.length;
             setText('loader-phase', phases[phaseIndex]);
+            paintLoaderMascot(phases[phaseIndex], isFile);
             loaderTarget = ceilings[Math.min(phaseIndex + 1, ceilings.length - 1)];
             animateNumber($('loader-pct'), loaderTarget, 0, '%');
             setBar('loader-bar', loaderTarget);
@@ -1949,13 +1961,145 @@
         setBar('loader-bar', loaderTarget);
     }
 
+    function bmErrorState(message) {
+        const m = String(message || '');
+        if (/cuota|agotad|quotaExceeded|dailyLimit/i.test(m)) return 'cuotaYoutube';
+        if (/comentarios desactiv|suficientes|commentsDisabled/i.test(m)) return 'sinComentarios';
+        if (/keyInvalid|forbidden|accessNotConfigured|clave inv[aá]lida|api key/i.test(m)) return 'alerta';
+        if (/no existe|eliminado|404|no encontrado|videoNotFound|resourceNotFound|invalidParameter/i.test(m)) return 'error404';
+        if (/fetch|red|servidor|network|serviceUnavailable|backendError|Failed to fetch/i.test(m)) return 'errorRed';
+        return 'errorRed';
+    }
+
     function showError(message) {
         const box = $('error-box');
         if (!box) return;
-        box.innerHTML = '<strong>No se pudo completar el analisis.</strong><br>' + escapeHtml(message);
+        const text = $('error-text');
+        const html = '<strong>No se pudo completar el analisis.</strong><br>' + escapeHtml(message);
+        if (text) text.innerHTML = html;
+        else box.innerHTML = html;
+        const mascot = $('mascot-error');
+        if (mascot && typeof bmShow === 'function') bmShow(mascot, bmErrorState(message));
         box.classList.remove('hidden');
         $('results').classList.add('hidden');
         $('placeholder').classList.remove('hidden');
+    }
+
+    function paintLoaderMascot(phaseText, isFile) {
+        const img = $('mascot-loader');
+        if (!img || typeof bmShow !== 'function') return;
+        const elapsed = Date.now() - (loaderStarted || Date.now());
+        if (elapsed > 8000) { bmShow(img, 'esperando'); return; }
+        const t = String(phaseText || '');
+        if (isFile && /leyendo|archivo|columnas|mapeando/i.test(t)) { bmShow(img, 'subiendo'); return; }
+        if (/conectando|generando comentarios|buscando/i.test(t)) { bmShow(img, 'buscando'); return; }
+        if (/extrayendo|heur|calculando|features|riesgo/i.test(t)) { bmShow(img, 'analizando'); return; }
+        bmShow(img, isFile ? 'subiendo' : 'buscando');
+    }
+
+    function verdictMascotState(data) {
+        const level = (data.risk && data.risk.level) || '';
+        const metrics = data.metrics || {};
+        const findings = JSON.stringify(data.findings || []).toLowerCase();
+        if (metrics.burst_detected || (metrics.link_ratio || 0) >= 20 || /spam|ráfaga|rafaga|cluster/.test(findings)) return 'spam';
+        if (level === 'high' || level === 'critical') return 'bot';
+        if (level === 'low') return 'humano';
+        return 'medidor';
+    }
+
+    function paintVerdictMascots(data) {
+        if (typeof bmShow !== 'function') return;
+        const finalState = verdictMascotState(data);
+        const main = $('mascot-verdict');
+        const meter = $('mascot-meter');
+        if (verdictTimer) clearTimeout(verdictTimer);
+        if (main) bmShow(main, 'exito');
+        if (meter) meter.classList.add('hidden');
+        verdictTimer = setTimeout(() => {
+            if (main) bmShow(main, finalState);
+            if (!meter) return;
+            if (finalState === 'medidor') meter.classList.add('hidden');
+            else { meter.classList.remove('hidden'); bmShow(meter, 'medidor'); }
+        }, 1400);
+    }
+
+    function pauseWelcomeMascot() {
+        const wrap = $('mascot-welcome-wrap');
+        const video = wrap && wrap.querySelector('video');
+        if (video) video.pause();
+    }
+
+    /** MP4 solo con fondo claro. En oscuro o con movimiento reducido, GIF/SVG. */
+    function paintWelcomeMascot(state) {
+        if (typeof bmShow !== 'function' || typeof BM_STATES === 'undefined') return;
+        state = state || 'welcome';
+        const wrap = $('mascot-welcome-wrap');
+        const img = $('mascot-welcome');
+        if (!img) return;
+        img.dataset.bmState = state;
+        const spec = BM_STATES[state];
+        const dark = document.documentElement.classList.contains('dark');
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const useVideo = !dark && !reduce && spec;
+        let video = wrap && wrap.querySelector('video');
+        if (useVideo) {
+            if (!video && wrap) {
+                video = document.createElement('video');
+                video.className = 'bm-mascota bm-mascota--video';
+                video.autoplay = true;
+                video.muted = true;
+                video.loop = true;
+                video.playsInline = true;
+                video.setAttribute('aria-hidden', 'true');
+                video.width = 160;
+                video.height = 160;
+                wrap.insertBefore(video, img);
+            }
+            const src = '/animacion/' + spec.ver + '/' + spec.slug + '.mp4';
+            if (video) {
+                video.hidden = false;
+                if (video.getAttribute('src') !== src) video.src = src;
+                const play = video.play();
+                if (play && play.catch) play.catch(() => {});
+                video.onerror = () => {
+                    video.hidden = true;
+                    img.hidden = false;
+                    bmShow(img, state);
+                };
+            }
+            img.hidden = true;
+            img.removeAttribute('src');
+            return;
+        }
+        if (video) {
+            video.pause();
+            video.hidden = true;
+            video.removeAttribute('src');
+            video.load();
+        }
+        img.hidden = false;
+        bmShow(img, state, reduce ? 'svg' : undefined);
+    }
+
+    function resetMascotIdle() {
+        if (idleSleepTimer) clearTimeout(idleSleepTimer);
+        if (idleExpireTimer) clearTimeout(idleExpireTimer);
+        const welcome = $('view-welcome');
+        if (!welcome || welcome.classList.contains('hidden')) return;
+        const img = $('mascot-welcome');
+        if (img && img.dataset.bmState && img.dataset.bmState !== 'welcome') paintWelcomeMascot('welcome');
+        else if (!img || !img.dataset.bmState) paintWelcomeMascot('welcome');
+        idleSleepTimer = setTimeout(() => paintWelcomeMascot('durmiendo'), 90000);
+        idleExpireTimer = setTimeout(() => paintWelcomeMascot('sesionExpirada'), 8 * 60 * 1000);
+    }
+
+    function paintAiMascot(state) {
+        if (typeof bmShow !== 'function') return;
+        const ext = 'svg';
+        const btn = $('mascot-ai-btn');
+        const panel = $('mascot-ai-panel');
+        if (btn) bmShow(btn, state, ext);
+        if (panel) bmShow(panel, state, ext);
     }
 
     // ==================================================================
@@ -2046,6 +2190,7 @@
                    : level === 'medium' ? 'border-amber-200 bg-amber-50 text-amber-800'
                    : 'border-emerald-200 bg-emerald-50 text-emerald-700');
         }
+        paintVerdictMascots(data);
     }
 
     function renderDistribution(distribution, total) {
@@ -2372,6 +2517,7 @@
         const dot = $('demo-btn-dot');
         if (dot) dot.classList.add('breath');
         setText('demo-status', 'Conectando con el stream...');
+        if (typeof bmShow === 'function') bmShow($('mascot-demo'), 'buscando', 'svg');
         setBar('demo-progress', 0);
         setText('demo-stat-total', '0');
         setText('demo-stat-bots', '0');
@@ -2383,6 +2529,7 @@
         demoSource.addEventListener('start', (event) => {
             const data = JSON.parse(event.data);
             setText('demo-status', 'Ataque en curso · ' + data.total + ' comentarios · ' + data.source.title);
+            if (typeof bmShow === 'function') bmShow($('mascot-demo'), 'spam', 'svg');
             if (data.warnings && data.warnings.length) {
                 const box = $('warning-box');
                 if (box) {
@@ -2417,6 +2564,7 @@
 
         demoSource.onerror = () => {
             showOfflineBanner(window.location.protocol === 'file:');
+            if (typeof bmShow === 'function') bmShow($('mascot-demo'), 'errorRed', 'svg');
             setText('demo-status', 'Stream interrumpido. Comprueba que la app esta corriendo '
                 + '(python app.py) y que abriste http://localhost:8000, no el archivo directamente.');
             stopDemo();
@@ -2569,11 +2717,19 @@
         if (panel) panel.classList.remove('hidden');
         const unread = $('ai-unread');
         if (unread) unread.classList.add('hidden');
+        paintAiMascot(aiState === 'maintenance' ? 'mantenimiento' : 'welcome');
     }
 
     function closeAiPanel() {
         const panel = $('ai-panel');
         if (panel) panel.classList.add('hidden');
+        paintAiMascot('despedida');
+        if (aiMascotTimer) clearTimeout(aiMascotTimer);
+        aiMascotTimer = setTimeout(() => {
+            if ($('ai-panel') && $('ai-panel').classList.contains('hidden')) {
+                paintAiMascot(aiState === 'maintenance' ? 'mantenimiento' : 'welcome');
+            }
+        }, 1200);
     }
 
     function scrollAiMessages() {
@@ -2848,6 +3004,7 @@
         if (send) send.disabled = true;
         const suggestions = $('ai-suggestions');
         if (suggestions) suggestions.classList.add('hidden');
+        paintAiMascot('mantenimiento');
     }
 
     /** Aviso de mantenimiento; solo una vez por conversacion. */
@@ -2879,6 +3036,7 @@
         aiSummaryRunning = true;
 
         openAiPanel();
+        paintAiMascot('pensando');
         const typing = addAiTyping();
         try {
             const response = await fetch('/api/ai/summary', {
@@ -2917,6 +3075,7 @@
                 'ai-msg-error');
         } finally {
             aiSummaryRunning = false;
+            if (aiState !== 'maintenance') paintAiMascot('welcome');
             if (aiSummaryPending) { aiSummaryPending = false; requestAiSummary(); }
         }
     }
@@ -2935,6 +3094,9 @@
         addAiMessage('user', question);
         const suggestions = $('ai-suggestions');
         if (suggestions) suggestions.classList.add('hidden');
+        paintAiMascot('enviado');
+        if (aiMascotTimer) clearTimeout(aiMascotTimer);
+        aiMascotTimer = setTimeout(() => { if (aiBusy) paintAiMascot('pensando'); }, 700);
 
         setAiBusy(true);
         const typing = addAiTyping();
@@ -2979,6 +3141,7 @@
                 'ai-msg-error');
         } finally {
             setAiBusy(false);
+            if (aiState !== 'maintenance') paintAiMascot('welcome');
             const input = $('ai-input');
             if (input) input.focus();
         }
@@ -3090,6 +3253,12 @@
             try { sessionStorage.setItem('bw_ai_greeted', '1'); } catch (e) {}
         }, 1600);
     })();
+
+    paintAiMascot(aiState === 'maintenance' ? 'mantenimiento' : 'welcome');
+    resetMascotIdle();
+    ['pointerdown', 'keydown'].forEach((evento) => {
+        document.addEventListener(evento, resetMascotIdle);
+    });
 </script>
 </body>
 </html>
