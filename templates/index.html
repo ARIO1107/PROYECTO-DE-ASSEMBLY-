@@ -826,6 +826,8 @@
     let commentFilter = 'all';
     let exploreCategoria = null;
     let carruselIndice = 0;
+    let carruselDireccion = 1;
+    let carruselAnimando = false;
 
     const GAUGE_CIRCUMFERENCE = 326.7;   // 2 * PI * 52
     const DEMO_WALL_MAX = 40;            // nodos retenidos en el muro en vivo
@@ -1320,37 +1322,136 @@
             + '</button>';
     }
 
-    function paintCarousel(videos) {
+    function htmlThumb(id) {
+        const base = 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/';
+        return '<img src="' + base + 'maxresdefault.jpg" alt="" decoding="async" draggable="false" class="pointer-events-none h-full w-full object-cover" data-fb="' + base + 'sddefault.jpg|' + base + 'hqdefault.jpg">';
+    }
+
+    function afinarThumbs(root) {
+        root.querySelectorAll('img[data-fb]').forEach((img) => {
+            if (img.dataset.afinado) return;
+            img.dataset.afinado = '1';
+            const pasos = img.dataset.fb.split('|');
+            let i = 0;
+            const caer = () => {
+                if (i >= pasos.length) return;
+                img.src = pasos[i++];
+            };
+            img.addEventListener('error', caer);
+            img.addEventListener('load', () => {
+                if (img.naturalWidth && img.naturalWidth < 400) caer();
+            });
+            if (img.complete && (!img.naturalWidth || img.naturalWidth < 400)) caer();
+        });
+    }
+
+    /** Con 2 videos el anterior y el siguiente son el mismo: se muestra una sola vez. */
+    function vecinosCarrusel(destacados, indice) {
+        const n = destacados.length;
+        const i = ((indice % n) + n) % n;
+        const actual = destacados[i];
+        if (n < 2) return { actual: actual, izquierda: null, derecha: null };
+        const prev = destacados[(i - 1 + n) % n];
+        const next = destacados[(i + 1) % n];
+        let izquierda = prev.id !== actual.id ? prev : null;
+        let derecha = next.id !== actual.id ? next : null;
+        if (izquierda && derecha && izquierda.id === derecha.id) {
+            if (carruselDireccion < 0) derecha = null;
+            else izquierda = null;
+        }
+        return { actual: actual, izquierda: izquierda, derecha: derecha };
+    }
+
+    function htmlCentro(video) {
+        const nivel = nivelDe(video.bots || 0);
+        const etiqueta = nivel === 'alto' ? 'ALTO RIESGO' : nivel === 'medio' ? 'RIESGO MEDIO' : 'BAJO RIESGO';
+        return '<button type="button" data-id="' + escapeHtml(video.id) + '" class="carrusel-centro relative block w-full overflow-hidden border border-stone-200 bg-white text-left">'
+            + '<span class="relative block aspect-video bg-stone-900">' + htmlThumb(video.id)
+            + '<span class="absolute left-3 top-3 rounded bg-white/95 px-1.5 py-px text-[12px] font-extrabold text-stone-900">' + etiqueta + '</span></span>'
+            + '<span class="flex flex-wrap items-center gap-3 p-4"><span class="min-w-0 flex-1"><span class="block truncate text-base font-bold text-stone-900">' + escapeHtml(video.titulo) + '</span>'
+            + '<span class="block truncate text-sm text-stone-500">' + escapeHtml(video.canal || '') + ' · ' + escapeHtml(haceCuanto(video.payload && video.payload.generated_at)) + '</span></span>'
+            + '<span class="rounded bg-stone-100 px-3 py-2 text-center"><span class="block text-[11px] uppercase text-stone-500">Bots</span><span class="block text-xl font-extrabold tabular-nums text-stone-900">' + Number(video.bots || 0).toFixed(0) + '%</span></span>'
+            + '<span class="rounded bg-stone-100 px-3 py-2 text-center"><span class="block text-[11px] uppercase text-stone-500">Comentarios</span><span class="block text-xl font-extrabold tabular-nums text-stone-900">' + formatNumber(video.comentarios || 0) + '</span></span>'
+            + '</span></button>';
+    }
+
+    function htmlLado(video, lado) {
+        const paso = lado === 'izquierda' ? -1 : 1;
+        return '<button type="button" class="carrusel-lado hidden md:block" data-lado="' + lado + '" data-paso="' + paso + '" tabindex="-1" aria-hidden="true">'
+            + htmlThumb(video.id) + '</button>';
+    }
+
+    function paintCarousel(videos, direccion) {
         const root = $('explore-carousel');
         if (!root) return;
         const destacados = videos.slice(0, 5);
-        if (!destacados.length) { root.innerHTML = ''; return; }
+        if (!destacados.length) { root.innerHTML = ''; carruselIndice = 0; return; }
         const n = destacados.length;
-        const actual = destacados[carruselIndice % n];
-        const nivel = nivelDe(actual.bots || 0);
-        const etiqueta = nivel === 'alto' ? 'ALTO RIESGO' : nivel === 'medio' ? 'RIESGO MEDIO' : 'BAJO RIESGO';
-        let lados = '';
-        if (n > 1) {
-            [-1, 1].forEach((paso) => {
-                const video = destacados[(carruselIndice + paso + n) % n];
-                const x = paso * 62;
-                lados += '<button type="button" class="carrusel-lado hidden md:block" data-paso="' + paso + '" tabindex="-1" aria-hidden="true" style="transform:translate(-50%,-50%) translateX(' + x + '%) scale(.86);opacity:.45;z-index:1">'
-                    + '<img src="https://img.youtube.com/vi/' + escapeHtml(video.id) + '/hqdefault.jpg" alt="" class="h-full w-full object-cover"></button>';
+        carruselIndice = ((carruselIndice % n) + n) % n;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const vista = vecinosCarrusel(destacados, carruselIndice);
+        const lados = (vista.izquierda ? htmlLado(vista.izquierda, 'izquierda') : '')
+            + (vista.derecha ? htmlLado(vista.derecha, 'derecha') : '');
+        const flechas = n > 1
+            ? '<button type="button" data-paso="-1" aria-label="Anterior" class="absolute left-0 top-1/3 z-20 grid size-11 place-items-center rounded-full border border-stone-200 bg-white text-stone-800 shadow">‹</button>'
+              + '<button type="button" data-paso="1" aria-label="Siguiente" class="absolute right-0 top-1/3 z-20 grid size-11 place-items-center rounded-full border border-stone-200 bg-white text-stone-800 shadow">›</button>'
+            : '';
+        destacados.forEach((v) => { const img = new Image(); img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/maxresdefault.jpg'; });
+
+        const pista = !reduce && direccion && root.querySelector('.carrusel-pista');
+        const viejo = pista && pista.querySelector('.carrusel-centro');
+        if (!viejo || carruselAnimando) {
+            carruselAnimando = false;
+            root.innerHTML = '<div class="carrusel-escena"><div class="carrusel-lados">' + lados + '</div><div class="carrusel-pista">' + htmlCentro(vista.actual) + '</div></div>' + flechas;
+            afinarThumbs(root);
+            return;
+        }
+
+        carruselAnimando = true;
+        const ease = 'cubic-bezier(.22, 1.2, .36, 1)';
+        const ms = 460;
+        const entraX = direccion > 0 ? '100%' : '-100%';
+        const saleX = direccion > 0 ? '-100%' : '100%';
+        const caja = document.createElement('div');
+        caja.innerHTML = htmlCentro(vista.actual);
+        const nuevo = caja.firstElementChild;
+        nuevo.classList.add('entra');
+        nuevo.style.pointerEvents = 'none';
+        viejo.style.pointerEvents = 'none';
+        pista.appendChild(nuevo);
+        afinarThumbs(nuevo);
+
+        const cajaLados = root.querySelector('.carrusel-lados');
+        if (cajaLados) {
+            cajaLados.innerHTML = lados;
+            afinarThumbs(cajaLados);
+            cajaLados.querySelectorAll('.carrusel-lado').forEach((el) => {
+                const x = el.dataset.lado === 'izquierda' ? '-72%' : '72%';
+                const desde = direccion > 0 ? '130%' : '-130%';
+                el.animate([
+                    { opacity: 0, transform: 'translate(-50%, -50%) translateX(' + desde + ')' },
+                    { opacity: 1, transform: 'translate(-50%, -50%) translateX(' + x + ')' }
+                ], { duration: ms, easing: ease, fill: 'forwards' });
             });
         }
-        root.innerHTML = '<div class="carrusel-escena">' + lados
-            + '<button type="button" data-id="' + escapeHtml(actual.id) + '" class="relative z-10 mx-auto block w-full max-w-3xl overflow-hidden border border-stone-200 bg-white text-left shadow-lg md:w-[62%]">'
-            + '<span class="relative block aspect-video bg-stone-900"><img src="https://img.youtube.com/vi/' + escapeHtml(actual.id) + '/hqdefault.jpg" alt="" class="h-full w-full object-cover">'
-            + '<span class="absolute left-3 top-3 rounded bg-white/95 px-1.5 py-px text-[12px] font-extrabold text-stone-900">' + etiqueta + '</span></span>'
-            + '<span class="flex flex-wrap items-center gap-3 p-4"><span class="min-w-0 flex-1"><span class="block truncate text-base font-bold text-stone-900">' + escapeHtml(actual.titulo) + '</span>'
-            + '<span class="block truncate text-sm text-stone-500">' + escapeHtml(actual.canal || '') + ' · ' + escapeHtml(haceCuanto(actual.payload && actual.payload.generated_at)) + '</span></span>'
-            + '<span class="rounded bg-stone-100 px-3 py-2 text-center"><span class="block text-[11px] uppercase text-stone-500">Bots</span><span class="block text-xl font-extrabold tabular-nums text-stone-900">' + Number(actual.bots || 0).toFixed(0) + '%</span></span>'
-            + '<span class="rounded bg-stone-100 px-3 py-2 text-center"><span class="block text-[11px] uppercase text-stone-500">Comentarios</span><span class="block text-xl font-extrabold tabular-nums text-stone-900">' + formatNumber(actual.comentarios || 0) + '</span></span>'
-            + '</span></button></div>'
-            + (n > 1
-                ? '<button type="button" data-paso="-1" aria-label="Anterior" class="absolute left-0 top-1/3 z-20 grid size-11 place-items-center rounded-full border border-stone-200 bg-white text-stone-800 shadow">‹</button>'
-                  + '<button type="button" data-paso="1" aria-label="Siguiente" class="absolute right-0 top-1/3 z-20 grid size-11 place-items-center rounded-full border border-stone-200 bg-white text-stone-800 shadow">›</button>'
-                : '');
+
+        const sale = viejo.animate([
+            { transform: 'translateX(0)', opacity: 1 },
+            { transform: 'translateX(' + saleX + ')', opacity: 0 }
+        ], { duration: ms, easing: ease, fill: 'forwards' });
+        const entra = nuevo.animate([
+            { transform: 'translateX(' + entraX + ')', opacity: 0 },
+            { transform: 'translateX(0)', opacity: 1 }
+        ], { duration: ms, easing: ease, fill: 'forwards' });
+
+        Promise.all([sale.finished, entra.finished]).then(() => {
+            viejo.remove();
+            nuevo.classList.remove('entra');
+            nuevo.style.pointerEvents = '';
+            nuevo.getAnimations().forEach((a) => a.cancel());
+            if (cajaLados) cajaLados.querySelectorAll('.carrusel-lado').forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+            carruselAnimando = false;
+        }).catch(() => { carruselAnimando = false; });
     }
 
     function paintLevels(videos) {
@@ -1680,9 +1781,12 @@
         }
         const paso = evento.target.closest('#explore-carousel [data-paso]');
         if (paso) {
+            if (carruselAnimando) return;
             const n = Math.min(5, loadLibrary().length) || 1;
-            carruselIndice = (carruselIndice + Number(paso.dataset.paso) + n) % n;
-            paintCarousel(loadLibrary());
+            if (n < 2) return;
+            carruselDireccion = Number(paso.dataset.paso) || 1;
+            carruselIndice = (carruselIndice + carruselDireccion + n) % n;
+            paintCarousel(loadLibrary(), carruselDireccion);
             return;
         }
         const cat = evento.target.closest('#explore-levels [data-cat]');
