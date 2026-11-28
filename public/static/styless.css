@@ -444,14 +444,11 @@ body, header, #side-rail, #main, #results, #rules-panel, #ai-panel, #yt-dialog {
     background: #fff;
 }
 
-.carrusel-escena { position: relative; min-height: 220px; }
-@media (min-width: 768px) {
-    .carrusel-escena { min-height: 280px; }
-}
+.carrusel-escena { position: relative; }
 .carrusel-pista {
     position: relative;
     z-index: 2;
-    width: min(100%, 48rem);
+    width: min(100%, 32rem);
     margin-inline: auto;
     overflow: hidden;
     background: #fff;
@@ -459,7 +456,7 @@ body, header, #side-rail, #main, #results, #rules-panel, #ai-panel, #yt-dialog {
 }
 html.dark .carrusel-pista { background: #1c1917; }
 @media (min-width: 768px) {
-    .carrusel-pista { width: min(62%, 48rem); }
+    .carrusel-pista { width: min(46%, 32rem); }
 }
 .carrusel-centro.entra {
     position: absolute;
@@ -471,7 +468,7 @@ html.dark .carrusel-pista { background: #1c1917; }
     left: 50%;
     top: 46%;
     z-index: 1;
-    width: min(40%, 440px);
+    width: min(24%, 220px);
     aspect-ratio: 16 / 9;
     overflow: hidden;
     border: 0;
@@ -481,8 +478,8 @@ html.dark .carrusel-pista { background: #1c1917; }
     opacity: 1;
     transform: translate(-50%, -50%) translateX(var(--lado-x));
 }
-.carrusel-lado[data-lado="izquierda"] { --lado-x: -72%; }
-.carrusel-lado[data-lado="derecha"] { --lado-x: 72%; }
+.carrusel-lado[data-lado="izquierda"] { --lado-x: -128%; }
+.carrusel-lado[data-lado="derecha"] { --lado-x: 128%; }
 .carrusel-lado img {
     display: block;
     width: 100%;
