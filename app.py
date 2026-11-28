@@ -64,7 +64,7 @@ import pandas as pd
 import requests
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import AliasChoices, BaseModel, Field, field_validator
@@ -3087,12 +3087,10 @@ async def value_error_handler(_: Request, exc: ValueError) -> Utf8JSONResponse:
     return Utf8JSONResponse(status_code=400, content={"detail": str(exc)})
 
 
-@app.get("/", response_class=HTMLResponse, include_in_schema=False)
-async def index(request: Request) -> HTMLResponse:
-    """Interfaz web minima (Tailwind v3 compilado con CLI; build local)."""
+def _render_html_page(request: Request, template_name: str) -> HTMLResponse:
     response = templates.TemplateResponse(
         request=request,
-        name="index.html",
+        name=template_name,
         context={
             "app_name": settings.app_name,
             "app_version": settings.app_version,
@@ -3107,6 +3105,25 @@ async def index(request: Request) -> HTMLResponse:
     response.headers["Pragma"] = "no-cache"
     response.headers["Expires"] = "0"
     return response
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+async def landing(request: Request) -> HTMLResponse:
+    """Landing principal de BotMeter en la raiz."""
+    return _render_html_page(request, "landing.html")
+
+
+@app.get("/probar", response_class=HTMLResponse, include_in_schema=False)
+@app.get("/probar/", response_class=HTMLResponse, include_in_schema=False)
+async def probar_app(request: Request) -> HTMLResponse:
+    """Aplicacion interactiva completa de analisis (SPA original)."""
+    return _render_html_page(request, "index.html")
+
+
+@app.get("/app", include_in_schema=False)
+async def app_alias(request: Request) -> RedirectResponse:
+    query = f"?{request.url.query}" if request.url.query else ""
+    return RedirectResponse(url=f"/probar{query}", status_code=307)
 
 
 @app.get("/health", response_model=HealthResponse, tags=["sistema"])

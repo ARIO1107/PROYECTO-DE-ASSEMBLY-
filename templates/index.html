@@ -36,8 +36,8 @@
     <!-- Rutas relativas: funcionan tanto en el servidor (http://.../) como al
          abrir el archivo directamente desde disco (file://), sin depender de
          la raíz del dominio. -->
-    <link rel="stylesheet" href="static/styless.css?v=20261128c">
-    <link rel="stylesheet" href="static/tailwind.css">
+    <link rel="stylesheet" href="/static/styless.css?v=20261128d">
+    <link rel="stylesheet" href="/static/tailwind.css">
     <link rel="stylesheet" href="/css/botmeter-marca.css">
 </head>
 
@@ -54,6 +54,10 @@
         <img src="/logos/logo-icono-color.svg" alt="BotMeter" class="bm-logo bm-logo--icon bm-logo--color h-8 w-auto" width="38" height="32">
         <img src="/logos/logo-icono-blanco.svg" alt="BotMeter" class="bm-logo bm-logo--icon bm-logo--blanco h-8 w-auto" width="38" height="32">
     </div>
+    <a href="/" class="ml-1 hidden items-center gap-1 rounded px-2 py-1 text-sm font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-900 md:inline-flex" title="Volver a la presentación">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Inicio</span>
+    </a>
     <button type="button" id="nav-explorar" data-nav="welcome" aria-current="page" class="nav-link ml-1 hidden rounded px-2 py-1 text-lg font-semibold text-brand-600 hover:text-brand-700 md:block">Explorar</button>
 
     <form id="shell-search" class="relative mx-auto flex min-w-0 max-w-[400px] flex-1 px-1" role="search">
@@ -3585,6 +3589,28 @@
     ['pointerdown', 'keydown'].forEach((evento) => {
         document.addEventListener(evento, resetMascotIdle);
     });
+
+    // Atajos profundos opcionales desde la landing (?url=..., ?modo=youtube|redes|demo|reglas).
+    // Si se abre /probar sin parametros, conserva exactamente el estado inicial original.
+    (function applyLandingDeepLink() {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const urlParam = (params.get('url') || '').trim();
+            const modo = (params.get('modo') || '').trim().toLowerCase();
+            if (urlParam) {
+                abrirAnalisis(urlParam);
+            } else if (modo === 'youtube') {
+                abrirAnalisis();
+            } else if (modo === 'redes') {
+                showApp('tiktok');
+                goTo('others');
+            } else if (modo === 'demo') {
+                startDemo();
+            } else if (modo === 'reglas') {
+                setRules(true);
+            }
+        } catch (e) {}
+    })();
 </script>
 </body>
 </html>

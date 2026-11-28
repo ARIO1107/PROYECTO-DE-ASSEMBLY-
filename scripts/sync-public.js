@@ -22,15 +22,21 @@ copyFile(path.join(root, 'static', 'styless.css'), path.join(publicStatic, 'styl
 // Copia de seguridad con una sola 's' por si acaso
 copyFile(path.join(root, 'static', 'styless.css'), path.join(publicStatic, 'styles.css'));
 
-// 2. public/index.html para que Vercel sirva la página inicial en la raíz /
+// 2. public/index.html (landing en /) y public/probar/index.html + public/probar.html (aplicación en /probar)
 const publicIndex = path.join(root, 'public', 'index.html');
+const publicProbar = path.join(root, 'public', 'probar.html');
+const publicProbarDir = path.join(root, 'public', 'probar');
+fs.mkdirSync(publicProbarDir, { recursive: true });
+const templateLanding = path.join(root, 'templates', 'landing.html');
 const templateIndex = path.join(root, 'templates', 'index.html');
-copyFile(templateIndex, publicIndex);
+copyFile(templateLanding, publicIndex);
+copyFile(templateIndex, publicProbar);
+copyFile(templateIndex, path.join(publicProbarDir, 'index.html'));
 
 // 2b. index.html en la raíz: red de seguridad por si Vercel usa "." como
 // Output Directory en lugar de "public". Así "/" y "/static/..." (que ya
 // existen en la raíz) funcionan sin depender de la detección del framework.
-copyFile(templateIndex, path.join(root, 'index.html'));
+copyFile(templateLanding, path.join(root, 'index.html'));
 
 // 3. templates/static sincronizado (por si en Vercel el usuario configuró Root Directory como templates)
 const templateStatic = path.join(root, 'templates', 'static');
@@ -59,4 +65,3 @@ if (fs.existsSync(logosSrc)) {
 }
 
 console.log('Sincronización de recursos completada para Vercel, Render y local.');
-
