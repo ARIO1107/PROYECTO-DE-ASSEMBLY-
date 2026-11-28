@@ -14,7 +14,11 @@
 .bm-mascota { width: 160px; height: 160px; display: block; object-fit: contain; }
 .bm-mascota--sm { width: 96px; height: 96px; }
 .bm-avatar { width: 40px; height: 40px; display: block; object-fit: contain; }
+.bm-avatar--chat { width: 64px; height: 64px; }
 .bm-mascota-btn { width: 176px; height: 176px; display: block; object-fit: contain; background: none; }
+#mascot-ai-btn,
+#mascot-ai-panel { transition: opacity .22s ease; }
+.bm-avatar-swap { opacity: .4; }
 #ai-open { border: 0; background: transparent; box-shadow: none; border-radius: 0; }
 #ai-gear { display: none !important; }
 @media (max-width: 639px) {

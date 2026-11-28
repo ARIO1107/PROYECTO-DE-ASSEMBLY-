@@ -93,6 +93,8 @@ class Settings(BaseSettings):
         extra="ignore",
         case_sensitive=False,
         populate_by_name=True,
+        # LLM_API_KEY= vacío no debe tapar GROQ_API_KEY.
+        env_ignore_empty=True,
     )
 
     app_name: str = Field(default="BotMeter", validation_alias=AliasChoices("APP_NAME", "app_name"))
@@ -2826,6 +2828,7 @@ proporcionado: nunca inventes cifras ni veredictos que no esten ahi.
 # Errores de la IA traducidos a algo que el usuario pueda entender.
 LLM_ERROR_MESSAGES = {
     "no_key": "El asistente IA no esta configurado en este despliegue.",
+    "bad_key": "La clave de Groq fue rechazada. Revisa GROQ_API_KEY y reinicia la app.",
     "quota": "El asistente ha alcanzado su limite gratuito por hoy. "
              "Vuelve a probarle mas tarde; el resto de la app funciona con normalidad.",
     "timeout": "El asistente tardo demasiado en responder. Intentalo de nuevo en un momento.",
@@ -2884,7 +2887,7 @@ def _call_llm(messages: list[dict[str, str]]) -> tuple[Optional[str], Optional[s
         _LLM_QUOTA_UNTIL = time.time() + 30 * 60
         return None, "quota"
     if response.status_code in (401, 403):
-        return None, "no_key"
+        return None, "bad_key"
     if response.status_code != 200:
         return None, "bad_response"
 

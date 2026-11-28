@@ -32,6 +32,9 @@ const BM_STATES = {
   sesionExpirada: { ver: 'v5', slug: '24-sesion-expirada' },
 };
 
+/** Avatar de boti: no es un solo GIF. En reposo rota este arreglo de emociones. */
+const BM_AVATAR = ['welcome', 'pensando', 'meGusta', 'medidor', 'tip', 'ayuda', 'exito', 'humano'];
+
 const BM_ALT = {
   welcome: 'BotMeter te saluda',
   idle: 'BotMeter te saluda',

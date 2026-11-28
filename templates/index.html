@@ -754,7 +754,7 @@
     <section id="ai-panel" aria-label="Asistente boti" class="hidden w-[22.5rem] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl shadow-stone-900/10 anim-pop">
         <header class="flex items-center justify-between gap-3 border-b border-stone-100 bg-stone-50/90 px-4 py-3">
             <div class="flex items-center gap-2.5">
-                <img id="mascot-ai-panel" class="bm-avatar" alt="" width="40" height="40" decoding="async">
+                <img id="mascot-ai-panel" class="bm-avatar bm-avatar--chat" alt="" width="64" height="64" decoding="async">
                 <div>
                     <p class="text-sm font-bold leading-tight text-stone-900 font-display">boti</p>
                     <p class="text-[10px] leading-tight text-stone-500 flex items-center gap-1">
@@ -919,8 +919,11 @@
             const aiCfg = cfg && cfg.ai;
             if (aiCfg && aiCfg.enabled && !aiCfg.quota_exhausted) {
                 aiEnabled = true;
+                aiState = 'ok';
+            } else if (aiCfg && aiCfg.quota_exhausted) {
+                enterAiMaintenance('quota');
             } else {
-                enterAiMaintenance();
+                enterAiMaintenance('nokey');
             }
 
             const badge = $('mode-badge');
@@ -2208,10 +2211,66 @@
 
     function paintAiMascot(state) {
         if (typeof bmShow !== 'function') return;
-        const btn = $('mascot-ai-btn');
-        const panel = $('mascot-ai-panel');
-        if (btn) bmShow(btn, state);
-        if (panel) bmShow(panel, state);
+        [$('mascot-ai-btn'), $('mascot-ai-panel')].forEach((img) => {
+            if (!img) return;
+            const prev = img.getAttribute('src');
+            bmShow(img, state);
+            if (img.getAttribute('src') !== prev) {
+                img.classList.add('bm-avatar-swap');
+                setTimeout(() => img.classList.remove('bm-avatar-swap'), 180);
+            }
+        });
+    }
+
+    const AI_MOODS = (typeof BM_AVATAR !== 'undefined' && BM_AVATAR.length)
+        ? BM_AVATAR
+        : ['welcome', 'pensando', 'meGusta', 'medidor', 'tip', 'ayuda', 'exito', 'humano'];
+    let aiMoodIndex = 0;
+    let aiMoodTimer = null;
+    let aiMoodUntil = 0;
+    let aiMaintReason = 'nokey';
+
+    function stopAiMood() {
+        if (aiMoodTimer) { clearInterval(aiMoodTimer); aiMoodTimer = null; }
+    }
+
+    /** En reposo el avatar recorre el arreglo de emociones. Un evento lo interrumpe. */
+    function startAiMood() {
+        stopAiMood();
+        if (aiState === 'maintenance') {
+            paintAiMascot('mantenimiento');
+            return;
+        }
+        if (prefersReducedMotion) {
+            paintAiMascot('welcome');
+            return;
+        }
+        paintAiMascot(AI_MOODS[aiMoodIndex % AI_MOODS.length]);
+        aiMoodTimer = setInterval(() => {
+            if (aiState === 'maintenance') { paintAiMascot('mantenimiento'); return; }
+            if (aiBusy || Date.now() < aiMoodUntil) return;
+            aiMoodIndex = (aiMoodIndex + 1) % AI_MOODS.length;
+            paintAiMascot(AI_MOODS[aiMoodIndex]);
+        }, 4800);
+    }
+
+    function reactAi(state, holdMs) {
+        if (aiState === 'maintenance' && state !== 'mantenimiento') return;
+        paintAiMascot(state);
+        aiMoodUntil = Date.now() + (holdMs || 2400);
+        const at = AI_MOODS.indexOf(state);
+        if (at >= 0) aiMoodIndex = at;
+    }
+
+    function moodFromText(text) {
+        const t = String(text || '').toLowerCase();
+        if (/no sé|no se |no pude|error|mantenimiento|no está disponible|no esta disponible/.test(t)) return 'errorRed';
+        if (/spam|ráfaga|rafaga/.test(t)) return 'spam';
+        if (/riesgo alto|sospecha alta|muchos bots/.test(t)) return 'bot';
+        if (/riesgo bajo|orgánic|organic|humanos|personas reales/.test(t)) return 'humano';
+        if (/clave|seguridad|rechazad/.test(t)) return 'alerta';
+        if (/te recomiendo|conviene|deberías|deberias/.test(t)) return 'tip';
+        return 'exito';
     }
 
     // ==================================================================
@@ -2855,19 +2914,15 @@
         if (panel) panel.classList.remove('hidden');
         const unread = $('ai-unread');
         if (unread) unread.classList.add('hidden');
-        paintAiMascot(aiState === 'maintenance' ? 'mantenimiento' : 'welcome');
+        if (aiState === 'maintenance') paintAiMascot('mantenimiento');
+        else reactAi('welcome', 2200);
     }
 
     function closeAiPanel() {
         const panel = $('ai-panel');
         if (panel) panel.classList.add('hidden');
-        paintAiMascot('despedida');
         if (aiMascotTimer) clearTimeout(aiMascotTimer);
-        aiMascotTimer = setTimeout(() => {
-            if ($('ai-panel') && $('ai-panel').classList.contains('hidden')) {
-                paintAiMascot(aiState === 'maintenance' ? 'mantenimiento' : 'welcome');
-            }
-        }, 1200);
+        reactAi(aiState === 'maintenance' ? 'mantenimiento' : 'despedida', 1600);
     }
 
     function scrollAiMessages() {
@@ -3125,10 +3180,12 @@
      * con animacion de taller (engranaje girando + balanceo) y el chat queda
      * en solo lectura hasta que vuelva la clave o la cuota diaria.
      */
-    function enterAiMaintenance() {
+    function enterAiMaintenance(reason) {
         aiState = 'maintenance';
+        aiMaintReason = reason || 'nokey';
         aiEnabled = false;
         stopTypewriter();
+        stopAiMood();
         const widget = $('ai-widget');
         if (widget) widget.classList.add('ai-maintenance');
         const gear = $('ai-gear');
@@ -3145,20 +3202,29 @@
         paintAiMascot('mantenimiento');
     }
 
+    function maintenanceCopy() {
+        if (aiMaintReason === 'quota') {
+            return 'Estoy en mantenimiento: se agotaron las consultas gratuitas de hoy. '
+                + 'Vuelve más tarde; el resto de BotMeter sigue funcionando.';
+        }
+        if (aiMaintReason === 'badkey') {
+            return 'Estoy en mantenimiento: Groq rechazó la clave. '
+                + 'Revisa GROQ_API_KEY y reinicia la app.';
+        }
+        return 'Estoy en mantenimiento: el servidor no tiene una clave de Groq activa. '
+            + 'Pon GROQ_API_KEY en el entorno y reinicia la app. El resto de BotMeter sigue funcionando.';
+    }
+
     /** Aviso de mantenimiento; solo una vez por conversacion. */
     function showAiMaintenanceNotice() {
         const box = $('ai-messages');
         if (!box) return;
         const last = box.lastElementChild;
         if (last && last.dataset.maint === '1') return;
-        const message = addAiMessage('robot',
-            'Estoy en mantenimiento: se agotaron las consultas gratuitas de hoy '
-            + 'o aun no hay clave configurada en el servidor. Volvere en cuanto '
-            + 'se restablezca; el resto de BotMeter sigue funcionando con normalidad.',
-            'ai-msg-error');
+        const text = maintenanceCopy();
+        const message = addAiMessage('robot', text, 'ai-msg-error');
         if (message) message.dataset.maint = '1';
-        speakAi('Estoy en mantenimiento. Volveré en cuanto se restablezca; '
-            + 'el resto de BotMeter sigue funcionando con normalidad.');
+        speakAi(text);
     }
 
     /** Resumen automatico tras cada analisis (YouTube, archivo o demo). */
@@ -3174,8 +3240,9 @@
         aiSummaryRunning = true;
 
         openAiPanel();
-        paintAiMascot('pensando');
+        reactAi('pensando', 30000);
         const typing = addAiTyping();
+        let shown = 'exito';
         try {
             const response = await fetch('/api/ai/summary', {
                 method: 'POST',
@@ -3188,6 +3255,7 @@
             if (payload && payload.enabled) {
                 const text = payload.summary
                     + (payload.recommendations ? '\n\n' + payload.recommendations : '');
+                shown = moodFromText(text);
                 const message = addAiMessage('robot', '');
                 if (message) typewrite(message, text, () => {
                     pushAiHistory('assistant', text);
@@ -3196,11 +3264,13 @@
                     }
                 });
             } else {
-                if (payload && /configurado|configurada|limite gratuito|mantenimiento/i.test(payload.error || '')) {
-                    enterAiMaintenance();
+                if (payload && /configurado|configurada|limite gratuito|rechaz|mantenimiento/i.test(payload.error || '')) {
+                    enterAiMaintenance(/limite gratuito/i.test(payload.error) ? 'quota'
+                        : /rechaz/i.test(payload.error) ? 'badkey' : 'nokey');
                     showAiMaintenanceNotice();
                     return;
                 }
+                shown = 'errorRed';
                 addAiMessage('robot',
                     (payload && payload.error)
                     || 'El asistente no está disponible ahora mismo.',
@@ -3208,12 +3278,13 @@
             }
         } catch (e) {
             removeAiNode(typing);
+            shown = 'errorRed';
             addAiMessage('robot',
                 'No se pudo contactar con el asistente. Inténtalo de nuevo más tarde.',
                 'ai-msg-error');
         } finally {
             aiSummaryRunning = false;
-            if (aiState !== 'maintenance') paintAiMascot('welcome');
+            if (aiState !== 'maintenance') reactAi(shown, 2800);
             if (aiSummaryPending) { aiSummaryPending = false; requestAiSummary(); }
         }
     }
@@ -3232,12 +3303,12 @@
         addAiMessage('user', question);
         const suggestions = $('ai-suggestions');
         if (suggestions) suggestions.classList.add('hidden');
-        paintAiMascot('enviado');
+        reactAi('enviado', 900);
         if (aiMascotTimer) clearTimeout(aiMascotTimer);
-        aiMascotTimer = setTimeout(() => { if (aiBusy) paintAiMascot('pensando'); }, 700);
-
         setAiBusy(true);
+        aiMascotTimer = setTimeout(() => { if (aiBusy) reactAi('pensando', 30000); }, 700);
         const typing = addAiTyping();
+        let shown = 'exito';
         try {
             const response = await fetch('/api/ai/ask', {
                 method: 'POST',
@@ -3252,6 +3323,7 @@
             removeAiNode(typing);
 
             if (payload && payload.enabled) {
+                shown = moodFromText(payload.answer);
                 const message = addAiMessage('robot', '');
                 if (message) {
                     typewrite(message, payload.answer, () => {
@@ -3262,11 +3334,13 @@
                     });
                 }
             } else {
-                if (payload && /configurado|configurada|limite gratuito|mantenimiento/i.test(payload.error || '')) {
-                    enterAiMaintenance();
+                if (payload && /configurado|configurada|limite gratuito|rechaz|mantenimiento/i.test(payload.error || '')) {
+                    enterAiMaintenance(/limite gratuito/i.test(payload.error) ? 'quota'
+                        : /rechaz/i.test(payload.error) ? 'badkey' : 'nokey');
                     showAiMaintenanceNotice();
                     return;
                 }
+                shown = 'errorRed';
                 addAiMessage('robot',
                     (payload && payload.error)
                     || 'No se pudo responder ahora mismo. Inténtalo de nuevo.',
@@ -3274,12 +3348,13 @@
             }
         } catch (e) {
             removeAiNode(typing);
+            shown = 'errorRed';
             addAiMessage('robot',
                 'No se pudo contactar con el asistente. Revisa que la app siga activa.',
                 'ai-msg-error');
         } finally {
             setAiBusy(false);
-            if (aiState !== 'maintenance') paintAiMascot('welcome');
+            if (aiState !== 'maintenance') reactAi(shown, 2800);
             const input = $('ai-input');
             if (input) input.focus();
         }
@@ -3392,7 +3467,7 @@
         }, 1600);
     })();
 
-    paintAiMascot(aiState === 'maintenance' ? 'mantenimiento' : 'welcome');
+    configReady.then(() => startAiMood());
     resetMascotIdle();
     ['pointerdown', 'keydown'].forEach((evento) => {
         document.addEventListener(evento, resetMascotIdle);
