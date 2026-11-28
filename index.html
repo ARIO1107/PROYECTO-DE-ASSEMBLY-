@@ -5,8 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BotMeter · Detector de bots en comentarios</title>
     <meta name="description" content="Analisis heuristico de comentarios de YouTube, TikTok, Instagram, X, Facebook y mas redes para estimar la presencia de bots.">
-    <meta name="color-scheme" content="light">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff5c35'/%3E%3Cpath d='M21 19h22l-9 26h-7l-6-19h-3v-5h9l2 8 2-8z' fill='white'/%3E%3C/svg%3E">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        try {
+            var temaGuardado = localStorage.getItem('bm-tema');
+            if (temaGuardado !== 'light' && temaGuardado !== 'dark') {
+                temaGuardado = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            if (temaGuardado === 'dark') document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = temaGuardado === 'dark' ? 'dark' : 'light';
+        } catch (e) {}
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="theme-color" content="#102A2E">
 
     <!-- Tipografías: Outfit (titulares) + Plus Jakarta Sans (interfaz) + JetBrains Mono (monoespaciado) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,8 +36,9 @@
     <!-- Rutas relativas: funcionan tanto en el servidor (http://.../) como al
          abrir el archivo directamente desde disco (file://), sin depender de
          la raíz del dominio. -->
-    <link rel="stylesheet" href="static/styless.css">
+    <link rel="stylesheet" href="static/styless.css?v=20261128c">
     <link rel="stylesheet" href="static/tailwind.css">
+    <link rel="stylesheet" href="/css/botmeter-marca.css">
 </head>
 
 <body class="flex h-dvh flex-col overflow-hidden bg-[#fafaf9] text-stone-800 antialiased selection:bg-brand-500/25" data-mode="simulated">
@@ -31,14 +48,11 @@
 
 <!-- ===================== BARRA SUPERIOR ===================== -->
 <header class="relative z-30 flex h-[50px] shrink-0 items-center gap-2 border-b border-stone-200 bg-white px-2 shadow-[0_1px_2px_rgba(28,25,23,.06)] sm:px-3">
-    <div id="header-home" role="button" tabindex="0" class="flex shrink-0 items-center gap-2 rounded p-1 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" aria-label="BotMeter. Inicio">
-        <span class="grid h-8 w-8 place-items-center rounded-md bg-brand-500 text-white">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 7h10v4H7zM7 13h7v4H7z" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>
-        </span>
-        <span class="hidden sm:block">
-            <span class="block text-sm font-bold leading-none tracking-tight text-stone-900 font-display">BotMeter</span>
-            <span class="mt-0.5 block text-[11px] leading-none text-stone-500">Comentarios</span>
-        </span>
+    <div id="header-home" role="button" tabindex="0" class="bm-logo-safe flex shrink-0 items-center rounded hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" aria-label="BotMeter. Inicio">
+        <img src="/logos/logo-horizontal-color.svg" alt="BotMeter" class="bm-logo bm-logo--wide bm-logo--color h-8 w-auto" width="75" height="32">
+        <img src="/logos/logo-horizontal-blanco.svg" alt="BotMeter" class="bm-logo bm-logo--wide bm-logo--blanco h-8 w-auto" width="75" height="32">
+        <img src="/logos/logo-icono-color.svg" alt="BotMeter" class="bm-logo bm-logo--icon bm-logo--color h-8 w-auto" width="38" height="32">
+        <img src="/logos/logo-icono-blanco.svg" alt="BotMeter" class="bm-logo bm-logo--icon bm-logo--blanco h-8 w-auto" width="38" height="32">
     </div>
     <button type="button" id="nav-explorar" data-nav="welcome" aria-current="page" class="nav-link ml-1 hidden rounded px-2 py-1 text-lg font-semibold text-brand-600 hover:text-brand-700 md:block">Explorar</button>
 
@@ -59,6 +73,11 @@
             <span class="h-1.5 w-1.5 rounded-full bg-amber-500 breath"></span>
             <span id="mode-badge-text">Modo simulación</span>
         </span>
+        <button type="button" id="theme-toggle" aria-pressed="false" aria-label="Usar modo oscuro"
+                class="flex size-9 items-center justify-center rounded-md text-stone-700 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+            <svg id="theme-icon-dark" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"/></svg>
+            <svg id="theme-icon-light" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
         <button type="button" id="rules-btn" aria-label="Reglas de detección" aria-pressed="false" title="Reglas de detección"
                 class="flex size-9 items-center justify-center rounded-md text-stone-700 hover:bg-stone-100 aria-pressed:bg-brand-50 aria-pressed:text-brand-700">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.2" fill="currentColor" stroke="none"/><circle cx="15" cy="16" r="2.2" fill="currentColor" stroke="none"/></svg>
@@ -73,13 +92,15 @@
 <div class="relative flex min-h-0 flex-1 overflow-hidden">
 <aside id="side-rail" class="hidden w-60 shrink-0 flex-col border-r border-stone-200 bg-white lg:flex" aria-label="Secciones">
     <div class="flex h-11 shrink-0 items-center justify-between pl-3 pr-1.5">
-        <h2 id="side-title" class="side-label text-sm font-semibold text-stone-900">Secciones</h2>
+        <h2 id="side-title" class="side-label text-sm font-semibold text-stone-900">Videos analizados</h2>
         <button type="button" id="side-toggle" aria-label="Contraer barra lateral" class="flex size-8 items-center justify-center rounded text-stone-600 hover:bg-stone-100">
             <svg id="side-icon-open" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6 9 12l6 6M5 5v14"/></svg>
             <svg id="side-icon-closed" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6M19 5v14"/></svg>
         </button>
     </div>
-    <ul class="scroll min-h-0 flex-1 overflow-y-auto pb-3">
+    <div id="side-videos" class="scroll min-h-0 flex-1 overflow-y-auto"></div>
+    <p class="side-label px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-stone-400">Herramientas</p>
+    <ul class="shrink-0 pb-3">
         <li>
             <button type="button" data-nav="youtube" class="nav-link flex w-full items-center gap-2.5 px-2.5 py-2 text-left hover:bg-stone-100">
                 <span class="grid size-8 shrink-0 place-items-center rounded-full bg-rose-50 text-rose-600">
@@ -152,204 +173,46 @@
     <!-- ---------------- VISTA 1 · EXPLORAR ---------------- -->
     <div id="view-welcome">
         <div class="mx-auto max-w-[1600px] px-4 pb-12 sm:px-6 lg:px-8">
-        <section class="relative pt-6" aria-label="Demo destacada">
-            <article class="flex w-full flex-col border border-stone-200 bg-white shadow-[0_8px_32px_rgba(28,25,23,.06)] md:flex-row">
-                <div class="relative flex aspect-video shrink-0 items-end bg-gradient-to-br from-brand-700 to-brand-900 p-5 md:w-[64%]">
-                    <span class="absolute left-2 top-2 rounded bg-white/95 px-1.5 py-px text-[12px] font-extrabold tracking-wide text-brand-800">EN VIVO</span>
-                    <div>
-                        <p class="text-[11px] font-semibold uppercase tracking-widest text-white/80">Mismo motor · 9 heurísticas</p>
-                        <p class="mt-1 max-w-md text-lg font-bold leading-snug text-white">Simula un ataque de bots y míralo comentario a comentario.</p>
-                    </div>
+            <div id="explore-empty" class="explorar-entrada flex min-h-[70vh] flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+                <div id="mascot-welcome-wrap" class="bm-mascota-wrap mx-auto">
+                    <img id="mascot-welcome" class="bm-mascota" width="160" height="160" alt="BotMeter te saluda" decoding="async">
                 </div>
-                <div class="flex min-w-0 flex-1 flex-col p-4">
-                    <div class="flex items-center gap-2.5">
-                        <span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-500 text-white">
-                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="4.5" y="8" width="15" height="10" rx="3"/><path d="M12 8V4.5M9 4.5h6"/><circle cx="9" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1" fill="currentColor" stroke="none"/></svg>
-                        </span>
-                        <div class="min-w-0">
-                            <p class="truncate font-semibold text-brand-700">BotMeter</p>
-                            <p class="text-[13px] text-stone-500">No gasta cuota de YouTube</p>
-                        </div>
-                    </div>
-                    <h2 class="mt-3 text-sm font-semibold text-stone-900">Ataque sintético de comentarios</h2>
-                    <p class="mt-1 text-[13px] leading-relaxed text-stone-600">El muro usa el mismo motor que un video real. Sirve para ver cómo se marcan los bots antes de pegar un enlace.</p>
-                    <dl class="mt-3 grid grid-cols-2 gap-2">
-                        <div class="rounded bg-stone-100 px-2.5 py-2">
-                            <dt class="text-[11px] uppercase tracking-wide text-stone-500">Heurísticas</dt>
-                            <dd class="text-xl font-extrabold tabular-nums text-stone-900">9</dd>
-                        </div>
-                        <div class="rounded bg-stone-100 px-2.5 py-2">
-                            <dt class="text-[11px] uppercase tracking-wide text-stone-500">Comentarios</dt>
-                            <dd class="text-xl font-extrabold tabular-nums text-stone-900">100</dd>
-                        </div>
-                    </dl>
-                    <button type="button" id="demo-btn" class="mt-3 inline-flex h-9 items-center justify-center gap-2 rounded-md bg-brand-500 px-3 text-sm font-semibold text-white hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50">
-                        <span id="demo-btn-dot" class="h-1.5 w-1.5 rounded-full bg-white"></span>
-                        <span id="demo-btn-label">Lanzar demo en directo</span>
+                <h1 class="font-display text-2xl font-bold text-stone-900">Analiza tu primer video</h1>
+                <p class="max-w-md text-sm leading-relaxed text-stone-500">Pega el enlace de un video público. El análisis queda en este navegador para compararlo con el siguiente.</p>
+                <button type="button" id="empty-analizar" class="inline-flex h-11 items-center gap-2 rounded-md bg-brand-500 px-4 text-sm font-semibold text-white hover:bg-brand-600">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    Analizar video
+                </button>
+                <div class="flex flex-wrap items-center justify-center gap-4 text-sm">
+                    <button type="button" data-nav="others" class="nav-link font-semibold text-brand-700 hover:underline">Otras redes (CSV)</button>
+                    <button type="button" id="demo-btn" class="inline-flex h-11 items-center gap-2 font-semibold text-stone-600">
+                        <span id="demo-btn-dot" class="h-1.5 w-1.5 rounded-full bg-brand-500"></span>
+                        <span id="demo-btn-label">Demo en directo</span>
                     </button>
                 </div>
-            </article>
-        </section>
-
-        <section class="scroll-mt-4 pt-6" aria-labelledby="titulo-empieza">
-            <h2 id="titulo-empieza" class="mb-3 text-lg font-semibold text-stone-900">
-                <span class="text-brand-600">Empieza</span> un análisis
-            </h2>
-            <div id="platform-grid" class="grid gap-x-3 gap-y-6 sm:grid-cols-2">
-                <button type="button" id="pick-youtube" data-platform="" data-target="youtube" class="group min-w-0 text-left">
-                    <span class="lift-frame block">
-                        <span class="lift-media relative flex aspect-video flex-col justify-between overflow-hidden bg-stone-900 p-4">
-                            <span class="w-fit rounded bg-rose-600 px-1.5 py-px text-[12px] font-extrabold tracking-wide text-white">YOUTUBE</span>
-                            <span>
-                                <svg class="mb-2 h-8 w-8 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.8 15.5v-7l6.2 3.5-6.2 3.5z"/></svg>
-                                <span class="block text-lg font-bold text-white">Video público</span>
-                            </span>
-                        </span>
-                    </span>
-                    <span class="mt-2.5 block text-sm font-semibold text-stone-900 group-hover:text-brand-600">Analizar un video de YouTube</span>
-                    <span class="block text-[13px] text-stone-500">Pega el enlace. Hasta 10.000 comentarios públicos.</span>
-                </button>
-                <button type="button" id="pick-others" data-platform="tiktok" data-target="others" class="group min-w-0 text-left">
-                    <span class="lift-frame block">
-                        <span class="lift-media relative flex aspect-video flex-col justify-between overflow-hidden bg-stone-800 p-4">
-                            <span class="w-fit rounded bg-brand-500 px-1.5 py-px text-[12px] font-extrabold tracking-wide text-white">ARCHIVO</span>
-                            <span>
-                                <svg class="mb-2 h-8 w-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                                <span class="block text-lg font-bold text-white">CSV o JSON</span>
-                            </span>
-                        </span>
-                    </span>
-                    <span class="mt-2.5 block text-sm font-semibold text-stone-900 group-hover:text-brand-600">Otras redes sociales</span>
-                    <span class="block text-[13px] text-stone-500">TikTok, Instagram, X y el resto, con el mismo motor.</span>
-                </button>
             </div>
-        </section>
-
-        <section class="pt-8" aria-labelledby="titulo-niveles">
-            <h2 id="titulo-niveles" class="mb-3 text-lg font-semibold text-stone-900">
-                <span class="text-brand-600">Atajos</span> para revisar
-            </h2>
-            <ul class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <li>
-                    <button type="button" data-nav="youtube" class="nav-link group block w-full text-left">
-                        <span class="lift-frame block">
-                            <span class="lift-media flex aspect-[4/3] flex-col justify-between bg-gradient-to-br from-rose-600 to-rose-900 p-3">
-                                <svg class="h-9 w-9 text-white/90" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.8 15.5v-7l6.2 3.5-6.2 3.5z"/></svg>
-                                <span class="text-sm font-extrabold text-white">Enlace</span>
-                            </span>
-                        </span>
-                        <span class="mt-2 block text-sm font-semibold text-stone-900 group-hover:text-brand-600">YouTube</span>
-                        <span class="block text-[13px] text-stone-500">watch, Shorts o youtu.be</span>
-                    </button>
-                </li>
-                <li>
-                    <button type="button" data-nav="others" class="nav-link group block w-full text-left">
-                        <span class="lift-frame block">
-                            <span class="lift-media flex aspect-[4/3] flex-col justify-between bg-gradient-to-br from-brand-700 to-brand-900 p-3">
-                                <svg class="h-9 w-9 text-white/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg>
-                                <span class="text-sm font-extrabold text-white">Archivo</span>
-                            </span>
-                        </span>
-                        <span class="mt-2 block text-sm font-semibold text-stone-900 group-hover:text-brand-600">Otras redes</span>
-                        <span class="block text-[13px] text-stone-500">Hasta 16 MB</span>
-                    </button>
-                </li>
-                <li>
-                    <button type="button" id="tile-demo" class="group block w-full text-left">
-                        <span class="lift-frame block">
-                            <span class="lift-media flex aspect-[4/3] flex-col justify-between bg-gradient-to-br from-amber-500 to-amber-800 p-3">
-                                <svg class="h-9 w-9 text-white/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M6 6a8.5 8.5 0 0 0 0 12M18 6a8.5 8.5 0 0 1 0 12"/></svg>
-                                <span class="text-sm font-extrabold text-white">Directo</span>
-                            </span>
-                        </span>
-                        <span class="mt-2 block text-sm font-semibold text-stone-900 group-hover:text-brand-600">Demo</span>
-                        <span class="block text-[13px] text-stone-500">100 comentarios sintéticos</span>
-                    </button>
-                </li>
-                <li>
-                    <button type="button" id="tile-rules" class="group block w-full text-left">
-                        <span class="lift-frame block">
-                            <span class="lift-media flex aspect-[4/3] flex-col justify-between bg-gradient-to-br from-stone-600 to-stone-900 p-3">
-                                <svg class="h-9 w-9 text-white/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.2" fill="currentColor" stroke="none"/><circle cx="15" cy="16" r="2.2" fill="currentColor" stroke="none"/></svg>
-                                <span class="text-sm font-extrabold text-white">Motor</span>
-                            </span>
-                        </span>
-                        <span class="mt-2 block text-sm font-semibold text-stone-900 group-hover:text-brand-600">Reglas</span>
-                        <span class="block text-[13px] text-stone-500">Qué mira cada heurística</span>
-                    </button>
-                </li>
-            </ul>
-        </section>
+            <div id="explore-filled" class="hidden">
+                <section id="explore-carousel" class="relative pt-6" aria-roledescription="carrusel" aria-label="Videos destacados"></section>
+                <section class="scroll-mt-4 pt-6" aria-labelledby="titulo-recientes">
+                    <h2 id="titulo-recientes" class="mb-3 text-lg font-semibold text-stone-900">
+                        <span class="text-brand-600">Videos analizados</span> recientemente
+                    </h2>
+                    <div id="explore-grid" class="grid gap-x-3 gap-y-6 sm:grid-cols-2 xl:grid-cols-4"></div>
+                </section>
+                <section class="pt-8" aria-labelledby="titulo-niveles">
+                    <h2 id="titulo-niveles" class="mb-3 text-lg font-semibold text-stone-900">
+                        <span class="text-brand-600">Niveles de riesgo</span> para revisar
+                    </h2>
+                    <ul id="explore-levels" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"></ul>
+                </section>
+            </div>
+            <footer class="mt-10 flex justify-center border-t border-stone-200 py-6">
+                <div class="bm-logo-safe">
+                    <img src="/logos/logo-horizontal-color.svg" alt="BotMeter" class="bm-logo bm-logo--footer bm-logo--color" width="120" height="51">
+                    <img src="/logos/logo-horizontal-blanco.svg" alt="BotMeter" class="bm-logo bm-logo--footer bm-logo--blanco" width="120" height="51">
+                </div>
+            </footer>
         </div>
-    </div>
-
-    <!-- ---------------- VISTA 2 · YOUTUBE ---------------- -->
-    <div id="view-youtube" class="mx-auto hidden max-w-3xl px-4 py-6 sm:px-6">
-        <section class="rounded-md border border-stone-200 bg-white p-5 sm:p-6">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <span class="grid h-10 w-10 place-items-center rounded-lg bg-red-500/10 ring-1 ring-inset ring-red-500/20">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="#FF0000"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-                    </span>
-                    <div>
-                        <h2 class="font-display text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl">Analizar un video de YouTube</h2>
-                        <p class="mt-0.5 text-xs text-stone-500">Comentarios públicos de cualquier video <span id="mode-note" class="hidden">· Modo API oficial</span></p>
-                    </div>
-                </div>
-                <button type="button" id="youtube-back"
-                        class="rounded-md border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-50 active:scale-[.98]">
-                    Volver al inicio
-                </button>
-            </div>
-
-            <!-- Instrucciones de uso -->
-            <div class="mt-6 flex items-start gap-2.5 rounded-lg border border-stone-200 bg-stone-50/70 px-3.5 py-3 text-xs leading-relaxed text-stone-600">
-                <svg class="mt-0.5 h-4 w-4 shrink-0 text-stone-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                <span>
-                    Pega la <strong class="font-semibold text-stone-800">URL del video</strong> (basta con la barra del navegador)
-                    y pulsa <strong class="font-semibold text-stone-800">Analizar</strong>. Se leen hasta
-                    <strong class="font-semibold text-stone-800">10.000 comentarios públicos</strong> con la API oficial de YouTube.
-                    <span class="text-stone-500">Los videos deben ser públicos y tener los comentarios abiertos.</span>
-                </span>
-            </div>
-
-            <form id="analyze-form" class="mt-6 flex flex-col gap-3 sm:flex-row">
-                <div class="relative flex-1">
-                    <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400">
-                        <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.5 15.5v-7l6.5 3.5-6.5 3.5z"/></svg>
-                    </span>
-                    <label for="url" class="sr-only">URL del video a analizar</label>
-                    <input id="url" name="url" type="text" required spellcheck="false"
-                           value="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-                           placeholder="https://www.youtube.com/watch?v=..."
-                           class="w-full rounded-lg border border-stone-200 bg-white py-2.5 pl-10 pr-3 text-sm text-stone-900 placeholder-stone-400 outline-none transition focus:border-brand-700 focus:ring-1 focus:ring-brand-700/30">
-                </div>
-
-                <div class="flex flex-wrap gap-2">
-                    <button type="submit" id="submit-btn"
-                            class="flex items-center gap-2 rounded-md bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand-700/20 transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.98]">
-                        <span id="btn-label">Analizar</span>
-                        <span id="btn-spinner" class="hidden spinner"></span>
-                    </button>
-                    <button type="button" id="results-clear-btn"
-                            class="flex items-center gap-2 rounded-md border border-stone-200 bg-white px-3.5 py-2.5 text-sm font-medium text-stone-700 transition hover:bg-stone-50 active:scale-[.98]">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-                        <span>Limpiar</span>
-                    </button>
-                </div>
-            </form>
-
-            <div id="yt-preview" class="hidden mt-4 flex items-center gap-3.5 rounded-xl border border-stone-200 bg-stone-50/70 p-3">
-                <img id="yt-thumb" alt="Miniatura del video de YouTube" width="149" height="84"
-                     loading="lazy" decoding="async"
-                     class="h-[5.25rem] w-[9.3rem] shrink-0 rounded-lg bg-stone-200 object-cover">
-                <div class="min-w-0">
-                    <p class="text-[10px] uppercase tracking-widest text-stone-500">Vista previa del video</p>
-                    <p id="yt-preview-id" class="mt-0.5 truncate font-mono text-xs font-semibold text-stone-700"></p>
-                    <p class="mt-0.5 text-[11px] text-stone-500">Miniatura oficial de YouTube</p>
-                </div>
-            </div>
-        </section>
     </div>
 
     <!-- ---------------- VISTA 3 · OTRAS REDES SOCIALES ---------------- -->
@@ -432,7 +295,7 @@
 
                     <div class="mt-3 flex flex-col gap-2 sm:flex-row">
                         <button type="submit" id="upload-btn" disabled
-                                class="flex items-center justify-center gap-2 rounded-md bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand-700/20 transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.98]">
+                                class="flex items-center justify-center gap-2 rounded-md bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.98]">
                             <span id="upload-label">Analizar archivo</span>
                             <span id="upload-spinner" class="hidden spinner"></span>
                         </button>
@@ -457,26 +320,25 @@
     </div>
 
     <!-- ===================== ERROR ===================== -->
-    <div id="error-box" class="mt-6 hidden rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800"></div>
+    <div id="error-box" class="mt-6 hidden rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800">
+        <div class="flex items-center gap-4">
+            <img id="mascot-error" class="bm-mascota bm-mascota--sm shrink-0" alt="" width="96" height="96" decoding="async">
+            <div id="error-text"></div>
+        </div>
+    </div>
 
     <!-- ===================== AVISO ===================== -->
-    <div id="warning-box" class="mt-6 hidden rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800"></div>
+    <div id="warning-box" class="mt-6 hidden rounded-md border border-amber-300 bg-stone-100 p-4 text-sm text-amber-800"></div>
 
     <!-- ===================== LOADER ===================== -->
-    <section id="loader" class="card anim-up mt-6 hidden" style="animation-delay:.04s">
-        <div class="flex flex-col items-center gap-4 py-4 text-center sm:flex-row sm:text-left">
-            <div class="relative grid h-14 w-14 shrink-0 place-items-center">
-                <div class="absolute inset-0 rounded-full bg-brand-500/15 halo" style="--rg: 255, 92, 53"></div>
-                <svg class="h-8 w-8 animate-spin text-brand-500" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity=".2" stroke-width="2.5"/>
-                    <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-            </div>
+    <section id="loader" class="mx-4 mt-6 hidden rounded-md border border-stone-200 bg-white p-4 sm:mx-6">
+        <div class="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
+            <img id="mascot-loader" class="bm-mascota bm-mascota--sm shrink-0" alt="Analizando comentarios" width="96" height="96" decoding="async">
             <div class="min-w-0 flex-1">
                 <p class="text-[10px] uppercase tracking-widest text-stone-500">Procesando</p>
-                <p id="loader-phase" class="mt-1 truncate text-sm font-medium text-stone-900 font-display">Conectando con YouTube API...</p>
+                <p id="loader-phase" class="mt-1 truncate text-sm font-medium text-stone-900 font-display">Leyendo el archivo subido...</p>
                 <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-stone-100">
-                    <div id="loader-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 transition-[width] duration-700 ease-out"></div>
+                    <div id="loader-bar" class="h-full w-0 rounded-full bg-brand-500 transition-[width] duration-700 ease-out"></div>
                 </div>
             </div>
             <p id="loader-pct" class="text-2xl font-semibold tabular-nums text-stone-800 font-display">0%</p>
@@ -485,12 +347,12 @@
 
     <!-- ===================== MURO EN VIVO ===================== -->
     <section id="demo-panel" class="mt-6 hidden">
-        <div class="relative overflow-hidden rounded-2xl border border-rose-200/70 bg-white shadow-[0_1px_1px_rgba(0,0,0,0.01),0_40px_80px_-60px_rgba(225,29,72,0.18)] anim-up">
+        <div class="relative overflow-hidden rounded-2xl border border-stone-200 bg-white anim-up">
             <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(900px_280px_at_90%_-10%,rgba(244,63,94,0.05),transparent_70%)]"></div>
             <div class="relative p-6 sm:p-8">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <span class="h-2.5 w-2.5 rounded-full bg-rose-500 breath"></span>
+                    <img id="mascot-demo" class="bm-avatar" alt="" width="40" height="40" decoding="async">
                     <div>
                         <p class="text-sm font-bold text-stone-900 font-display">Muro de moderación en directo</p>
                         <p id="demo-status" class="text-[11px] text-stone-500">Conectando con el stream...</p>
@@ -511,26 +373,26 @@
             </div>
 
             <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div class="rounded-xl border border-stone-200/80 bg-white/90 p-4 shadow-sm shadow-stone-900/2">
+                <div class="rounded-xl border border-stone-200 bg-stone-100 p-4">
                     <p class="text-[10px] uppercase tracking-wider text-stone-500">Recibidos</p>
                     <p id="demo-stat-total" class="mt-1 text-2xl font-bold tabular-nums text-stone-900 font-display">0</p>
                 </div>
-                <div class="rounded-xl border border-stone-200/80 bg-white/90 p-4 shadow-sm shadow-stone-900/2">
+                <div class="rounded-xl border border-stone-200 bg-stone-100 p-4">
                     <p class="text-[10px] uppercase tracking-wider text-stone-500">Sospechosos</p>
                     <p id="demo-stat-bots" class="mt-1 text-2xl font-bold tabular-nums text-amber-700 font-display">0</p>
                 </div>
-                <div class="rounded-xl border border-stone-200/80 bg-white/90 p-4 shadow-sm shadow-stone-900/2">
+                <div class="rounded-xl border border-stone-200 bg-stone-100 p-4">
                     <p class="text-[10px] uppercase tracking-wider text-stone-500">Score medio</p>
                     <p id="demo-stat-avg" class="mt-1 text-2xl font-bold tabular-nums text-stone-900 font-display">0</p>
                 </div>
-                <div class="rounded-xl border border-stone-200/80 bg-white/90 p-4 shadow-sm shadow-stone-900/2">
+                <div class="rounded-xl border border-stone-200 bg-stone-100 p-4">
                     <p class="text-[10px] uppercase tracking-wider text-stone-500">Veredictos altos</p>
                     <p id="demo-stat-high" class="mt-1 text-2xl font-bold tabular-nums text-rose-700 font-display">0</p>
                 </div>
             </div>
 
             <div class="mt-5 h-1 overflow-hidden rounded-full bg-stone-100">
-                <div id="demo-progress" class="h-full w-0 rounded-full bg-gradient-to-r from-rose-500 to-rose-400 transition-[width] duration-300 ease-out"></div>
+                <div id="demo-progress" class="h-full w-0 rounded-full bg-brand-500 transition-[width] duration-300 ease-out"></div>
             </div>
 
             <div id="demo-wall" class="mt-5 max-h-[26rem] space-y-2 overflow-y-auto pr-1"></div>
@@ -541,7 +403,34 @@
     <!-- ===================== RESULTADOS ===================== -->
     <section id="results" class="hidden border-t border-stone-200 bg-[#fafaf9]">
         <div class="flex flex-col xl:flex-row xl:items-start">
-        <div class="min-w-0 flex-1 space-y-5 px-4 py-5 sm:px-6">
+        <aside id="authors-rail" class="flex max-h-56 shrink-0 flex-col overflow-hidden border-b border-stone-200 bg-white xl:sticky xl:top-0 xl:h-[calc(100dvh-3rem)] xl:max-h-none xl:w-60 xl:border-b-0 xl:border-r" aria-label="Quién comenta">
+            <header class="flex h-11 shrink-0 items-center justify-between px-3">
+                <h2 class="text-sm font-semibold text-stone-900">Quién comenta</h2>
+                <span id="authors-count" class="text-xs tabular-nums text-stone-500">0</span>
+            </header>
+            <div id="authors-list" class="scroll min-h-0 flex-1 overflow-y-auto"></div>
+        </aside>
+        <div class="min-w-0 flex-1">
+
+        <article id="detail-hero" class="overflow-hidden bg-white">
+            <div class="relative aspect-video w-full bg-black">
+                <img id="detail-thumb" alt="" class="absolute inset-0 hidden h-full w-full object-cover">
+                <p id="detail-fallback" class="absolute inset-0 hidden place-items-center px-6 text-center text-sm text-stone-400">Este análisis no tiene un video de YouTube para reproducir.</p>
+                <iframe id="detail-player" class="absolute inset-0 hidden h-full w-full" title="Video de YouTube"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 border-b border-stone-200 px-4 py-4 sm:px-6">
+                <div class="min-w-0 flex-1">
+                    <h3 id="video-title" class="truncate text-lg font-bold text-stone-900">—</h3>
+                    <p id="video-meta" class="text-sm text-stone-500"></p>
+                    <p id="video-id" class="font-mono text-xs text-stone-400"></p>
+                </div>
+                <a id="detail-yt" href="https://www.youtube.com" target="_blank" rel="noopener" class="inline-flex h-10 items-center rounded-md border border-stone-200 bg-stone-100 px-3 text-sm font-semibold text-stone-800 hover:bg-stone-200"><svg class="bm-yt-play mr-1.5 h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>Mirar en YouTube</a>
+                <button type="button" id="detail-again" class="inline-flex h-10 items-center rounded-md bg-brand-500 px-3 text-sm font-semibold text-white hover:bg-brand-600">Analizar de nuevo</button>
+            </div>
+        </article>
+        <div class="space-y-5 px-4 py-5 sm:px-6">
 
         <header class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
@@ -564,7 +453,8 @@
                         <span id="verdict-risk-pill" class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full border">Riesgo Bajo</span>
                     </div>
 
-                    <div class="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-10">
+                    <div class="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-8">
+                        <img id="mascot-verdict" class="bm-mascota bm-mascota--sm shrink-0" alt="" width="96" height="96" decoding="async">
                         <div class="relative h-36 w-36 shrink-0">
                             <svg viewBox="0 0 120 120" class="relative h-full w-full -rotate-90">
                                 <defs>
@@ -586,6 +476,7 @@
                                 </div>
                             </div>
                         </div>
+                        <img id="mascot-meter" class="bm-mascota bm-mascota--sm hidden shrink-0" alt="Medidor de riesgo" width="96" height="96" decoding="async">
                         <div class="flex-1 space-y-4 text-center sm:text-left">
                             <div id="risk-badge" class="risk-chip inline-flex rounded-xl border px-4 py-2" data-risk="low">
                                 <span id="risk-label" class="text-xs font-semibold uppercase tracking-wider">—</span>
@@ -646,6 +537,24 @@
         </section>
         </div>
 
+        <section class="grid gap-3 lg:grid-cols-2" aria-label="Comparación y clasificación">
+            <article class="rounded-md border border-stone-200 bg-white p-4">
+                <h4 class="text-sm font-bold text-stone-900">Evolución entre análisis</h4>
+                <div id="evolution-box" class="mt-4 min-h-[7rem]"></div>
+            </article>
+            <article class="rounded-md border border-stone-200 bg-white p-4">
+                <h4 class="text-sm font-bold text-stone-900">Cuentas por clasificación</h4>
+                <div class="mt-4 flex items-center gap-5">
+                    <div id="mix-donut" class="h-36 w-36 shrink-0" role="img" aria-label="Reparto entre reales, sospechosas y bots"></div>
+                    <ul class="space-y-2 text-sm text-stone-600">
+                        <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-sm bg-emerald-500"></span> Reales</li>
+                        <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-sm bg-amber-500"></span> Sospechosas</li>
+                        <li class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-sm bg-rose-500"></span> Bots</li>
+                    </ul>
+                </div>
+            </article>
+        </section>
+
         <!-- --- Hallazgos del análisis (desplegable) --- -->
         <details class="group rounded-md border border-stone-200 bg-white p-4">
             <summary class="flex cursor-pointer items-center justify-between select-none">
@@ -669,11 +578,8 @@
                 <!-- Fuente de datos simplificada -->
                 <div class="mt-5 pt-3.5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
                     <div>
-                        <span class="text-stone-400">Origen: </span>
-                        <span id="video-title" class="font-medium text-stone-800">—</span>
-                        <span id="video-id" class="ml-1 text-[11px] font-mono text-stone-500"></span>
+                        <span class="text-stone-400">Origen del análisis, arriba en la ficha del video.</span>
                     </div>
-                    <div id="video-meta" class="text-stone-500"></div>
                     <div id="api-meta" class="hidden"></div>
                 </div>
             </div>
@@ -689,12 +595,12 @@
             </summary>
             <div class="mt-5 space-y-6 pt-4 border-t border-stone-200/80">
                 <div>
-                    <div class="flex items-baseline justify-between">
+                    <div class="flex items-baseline justify-between gap-3">
                         <p class="text-[10px] uppercase tracking-widest text-stone-500">Histograma estadístico de scores</p>
-                        <p class="text-[10px] text-stone-400">10 rangos de 10 puntos (0-100)</p>
+                        <p class="shrink-0 text-[10px] text-stone-400">10 rangos de 10 puntos (0-100)</p>
                     </div>
-                    <div id="histogram" class="mt-3 flex h-32 items-end gap-1.5"></div>
-                    <div class="mt-2 flex justify-between text-[10px] text-stone-400">
+                    <div id="histogram" class="mt-3 flex h-40 items-stretch gap-1.5"></div>
+                    <div class="mt-1.5 flex justify-between text-[10px] text-stone-400">
                         <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span>
                     </div>
                 </div>
@@ -703,17 +609,26 @@
                         <p class="text-[10px] uppercase tracking-widest text-stone-500">Desglose de las 9 heurísticas ponderadas</p>
                         <p class="text-[10px] text-stone-400">Pesos ponderados del motor heurístico</p>
                     </div>
-                    <div id="signals-list" class="mt-3 grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2 lg:grid-cols-3"></div>
+                    <div id="signals-list" class="signals-grid mt-4"></div>
                 </div>
             </div>
         </details>
         <p id="analysis-id" class="text-center text-[11px] text-stone-500"></p>
         </div>
+        </div>
 
         <aside class="flex h-[70dvh] min-h-0 shrink-0 flex-col overflow-hidden border-t border-stone-200 bg-white xl:sticky xl:top-0 xl:h-[calc(100dvh-8rem)] xl:w-[380px] xl:border-l xl:border-t-0" aria-label="Comentarios analizados">
-            <header class="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-stone-200 px-3">
-                <h2 class="text-xs font-bold uppercase tracking-wider text-stone-700">Comentarios analizados</h2>
-                <button id="toggle-all" type="button" class="rounded-md bg-stone-100 px-2.5 py-1 text-xs font-semibold text-brand-700 hover:bg-stone-200">Ver todos</button>
+            <header class="flex shrink-0 flex-col gap-2 border-b border-stone-200 px-3 py-2">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-stone-700">Comentarios analizados</h2>
+                    <button id="toggle-all" type="button" class="rounded-md bg-stone-100 px-2.5 py-1 text-xs font-semibold text-brand-700 hover:bg-stone-200">Ver todos</button>
+                </div>
+                <div id="comment-filters" class="flex flex-wrap gap-1">
+                    <button type="button" data-filter="all" class="filtro-on h-8 rounded px-2 text-xs font-semibold text-stone-700" aria-pressed="true">Todos</button>
+                    <button type="button" data-filter="bots" class="h-8 rounded bg-stone-100 px-2 text-xs font-semibold text-stone-700" aria-pressed="false">Bots</button>
+                    <button type="button" data-filter="sosp" class="h-8 rounded bg-stone-100 px-2 text-xs font-semibold text-stone-700" aria-pressed="false">Sosp.</button>
+                    <button type="button" data-filter="reales" class="h-8 rounded bg-stone-100 px-2 text-xs font-semibold text-stone-700" aria-pressed="false">Reales</button>
+                </div>
             </header>
             <div id="comments-list" class="scroll min-h-0 flex-1 divide-y divide-stone-100 overflow-y-auto"></div>
         </aside>
@@ -728,7 +643,7 @@
     <section id="rules-panel" role="dialog" aria-modal="true" aria-labelledby="titulo-reglas"
              class="panel-entrada fixed bottom-0 right-0 top-[50px] z-20 flex w-full flex-col border-l border-stone-200 bg-white shadow-[-12px_0_32px_rgba(28,25,23,.12)] sm:w-[440px]">
         <header class="flex h-12 shrink-0 items-center gap-2 border-b border-stone-200 px-4">
-            <svg class="h-4 w-4 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.2" fill="currentColor" stroke="none"/><circle cx="15" cy="16" r="2.2" fill="currentColor" stroke="none"/></svg>
+            <img id="mascot-rules" class="bm-avatar" alt="" width="40" height="40" decoding="async">
             <h2 id="titulo-reglas" class="text-sm font-bold text-stone-900">Reglas de detección</h2>
             <button type="button" id="rules-close" aria-label="Cerrar" class="ml-auto flex size-8 items-center justify-center rounded hover:bg-stone-100">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
@@ -755,6 +670,73 @@
 </div>
 </div>
 
+<div id="yt-modal" class="fixed inset-0 z-50 hidden items-start justify-center overflow-y-auto bg-stone-900/60 px-3 py-[8vh]">
+    <button type="button" id="yt-modal-backdrop" tabindex="-1" aria-label="Cerrar" class="fixed inset-0 cursor-default"></button>
+    <section id="yt-dialog" role="dialog" aria-modal="true" aria-labelledby="titulo-analizar" class="alerta-entrada relative w-full max-w-[520px] rounded-md border border-stone-200 bg-white shadow-[0_12px_48px_rgba(28,25,23,.28)]">
+        <header class="flex items-center gap-3 px-5 pb-1 pt-5">
+            <span class="grid size-9 place-items-center rounded-md bg-rose-50 text-rose-600">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.8 15.5v-7l6.2 3.5-6.2 3.5z"/></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+                <h2 id="titulo-analizar" class="text-lg font-bold text-stone-900">Analizar video de YouTube</h2>
+                <p class="text-[13px] text-stone-500">Guardamos el enlace y el análisis para compararlo después. <span id="mode-note" class="hidden">Modo API oficial.</span></p>
+            </div>
+            <button type="button" id="youtube-back" aria-label="Cerrar" class="flex size-8 items-center justify-center rounded text-stone-600 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
+            </button>
+        </header>
+        <form id="analyze-form" class="flex flex-col gap-4 p-5">
+            <label class="flex flex-col gap-1.5">
+                <span class="text-sm font-semibold text-stone-800">Enlace del video</span>
+                <input id="url" name="url" type="text" required spellcheck="false" inputmode="url" placeholder="https://www.youtube.com/watch?v=…"
+                       class="h-11 w-full rounded-md border-2 border-stone-300 bg-white px-3 text-sm text-stone-900 outline-none placeholder:text-stone-400 focus:border-brand-500">
+            </label>
+            <p id="yt-form-error" class="hidden text-xs font-semibold text-rose-700"></p>
+            <p class="text-xs text-stone-500">Acepta youtube.com/watch, youtu.be, Shorts, transmisiones o el id del video.</p>
+            <div id="yt-preview" class="mt-1 hidden items-center gap-3 rounded-md border border-stone-200 bg-stone-50 p-2">
+                <img id="yt-thumb" alt="" width="120" height="68" class="h-16 w-28 rounded object-cover bg-stone-200">
+                <p id="yt-preview-id" class="truncate font-mono text-xs text-stone-600"></p>
+            </div>
+            <div>
+                <p class="text-sm font-semibold text-stone-800">Comentarios a analizar</p>
+                <div id="limit-picks" class="mt-2 grid grid-cols-3 gap-2">
+                    <button type="button" data-limit="100" aria-pressed="false" class="limit-pick rounded-md border border-stone-200 bg-stone-100 px-2 py-2 text-center hover:border-brand-500">
+                        <span class="block text-sm font-bold text-stone-900">100</span>
+                        <span class="block text-[11px] text-stone-500">hasta 1 página</span>
+                    </button>
+                    <button type="button" data-limit="500" aria-pressed="true" class="limit-pick rounded-md border-2 border-brand-500 bg-brand-50 px-2 py-2 text-center">
+                        <span class="block text-sm font-bold text-stone-900">500</span>
+                        <span class="block text-[11px] text-stone-500">hasta 5 páginas</span>
+                    </button>
+                    <button type="button" data-limit="1000" aria-pressed="false" class="limit-pick rounded-md border border-stone-200 bg-stone-100 px-2 py-2 text-center hover:border-brand-500">
+                        <span class="block text-sm font-bold text-stone-900">1000</span>
+                        <span class="block text-[11px] text-stone-500">hasta 10 páginas</span>
+                    </button>
+                </div>
+                <p id="limit-note" class="mt-2 text-xs text-stone-500">Unas 5 llamadas a commentThreads.list. Cada página son 100 comentarios.</p>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" id="yt-cancel" class="h-10 rounded-md bg-stone-100 px-4 text-sm font-semibold text-stone-800 hover:bg-stone-200 disabled:cursor-not-allowed disabled:opacity-40">Cancelar</button>
+                <button type="submit" id="submit-btn" class="inline-flex h-10 items-center gap-2 rounded-md bg-brand-500 px-4 text-sm font-semibold text-white hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50">
+                    <span id="btn-spinner" class="hidden spinner"></span>
+                    <span id="btn-label">Analizar</span>
+                </button>
+            </div>
+        </form>
+        <div id="yt-progress" class="hidden px-5 pb-5" role="status" aria-live="polite">
+            <div class="flex items-start gap-4">
+                <img id="mascot-yt" class="bm-mascota bm-mascota--sm shrink-0" alt="" width="96" height="96" decoding="async">
+                <ol id="yt-steps" class="min-w-0 flex-1 space-y-3 pt-1"></ol>
+            </div>
+            <div class="mt-5 h-1.5 overflow-hidden rounded-full bg-stone-100">
+                <div id="yt-bar" class="h-full w-0 rounded-full bg-brand-500 transition-[width] duration-700 ease-out"></div>
+            </div>
+            <p class="mt-3 text-sm font-semibold text-stone-900">Analizando, no cierres esta ventana. <span id="yt-pct" class="tabular-nums text-stone-500">0%</span></p>
+            <p id="yt-phase" class="sr-only">Conectando con YouTube API...</p>
+        </div>
+    </section>
+</div>
+
 <div id="sim-banner" class="flex shrink-0 items-center gap-3 bg-brand-600 px-3 py-2 text-white sm:px-4">
     <p class="min-w-0 flex-1 text-sm">
         <span class="font-bold">Modo simulación.</span>
@@ -772,16 +754,7 @@
     <section id="ai-panel" aria-label="Asistente boti" class="hidden w-[22.5rem] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl shadow-stone-900/10 anim-pop">
         <header class="flex items-center justify-between gap-3 border-b border-stone-100 bg-stone-50/90 px-4 py-3">
             <div class="flex items-center gap-2.5">
-                <span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-500/15 text-brand-700">
-                    <svg class="h-4.5 w-4.5" width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M16 4v3.5"/><circle cx="16" cy="3.2" r="1.6" fill="currentColor" stroke="none"/>
-                        <rect x="5.5" y="8" width="21" height="15.5" rx="5"/>
-                        <path d="M16 23.5V27"/><path d="M11 27h10"/>
-                        <circle cx="12" cy="15" r="1.8" fill="currentColor" stroke="none"/>
-                        <circle cx="20" cy="15" r="1.8" fill="currentColor" stroke="none"/>
-                        <path d="M12.5 19.5h7"/>
-                    </svg>
-                </span>
+                <img id="mascot-ai-panel" class="bm-avatar bm-avatar--chat" alt="" width="64" height="64" decoding="async">
                 <div>
                     <p class="text-sm font-bold leading-tight text-stone-900 font-display">boti</p>
                     <p class="text-[10px] leading-tight text-stone-500 flex items-center gap-1">
@@ -827,16 +800,9 @@
     </section>
 
     <button type="button" id="ai-open" aria-label="Abrir asistente boti"
-            class="relative grid h-14 w-14 place-items-center rounded-full border border-stone-200 bg-white text-brand-500 shadow-xl shadow-stone-900/10 transition hover:border-brand-500/40 hover:text-brand-700 active:scale-95">
-        <svg class="h-7 w-7" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M16 4v3.5"/><circle cx="16" cy="3.2" r="1.6" fill="currentColor" stroke="none"/>
-            <rect x="5.5" y="8" width="21" height="15.5" rx="5"/>
-            <path d="M16 23.5V27"/><path d="M11 27h10"/>
-            <circle cx="12" cy="15" r="1.8" fill="currentColor" stroke="none"/>
-            <circle cx="20" cy="15" r="1.8" fill="currentColor" stroke="none"/>
-            <path d="M12.5 19.5h7"/>
-        </svg>
-        <span id="ai-gear" class="hidden absolute -left-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full border border-amber-300 bg-white text-amber-600 shadow-md">
+            class="relative grid place-items-center border-0 bg-transparent p-0 shadow-none transition active:scale-95">
+        <img id="mascot-ai-btn" class="bm-mascota-btn" alt="" width="176" height="176" decoding="async">
+        <span id="ai-gear" class="hidden" aria-hidden="true">
             <svg class="ai-spin h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
                 <circle cx="12" cy="12" r="3"/>
@@ -846,6 +812,7 @@
     </button>
 </div>
 
+<script src="/js/botmeter-mascota.js"></script>
 <script>
     // ==================================================================
     // Logica del frontend (JS vanilla: cero build step).
@@ -855,6 +822,12 @@
     // el render. Hay 11 comprobaciones automaticas que vigilan esto.
     // ==================================================================
     const $ = (id) => document.getElementById(id);
+    let commentLimit = 500;
+    let commentFilter = 'all';
+    let exploreCategoria = null;
+    let carruselIndice = 0;
+    let carruselDireccion = 1;
+    let carruselAnimando = false;
 
     const GAUGE_CIRCUMFERENCE = 326.7;   // 2 * PI * 52
     const DEMO_WALL_MAX = 40;            // nodos retenidos en el muro en vivo
@@ -948,8 +921,11 @@
             const aiCfg = cfg && cfg.ai;
             if (aiCfg && aiCfg.enabled && !aiCfg.quota_exhausted) {
                 aiEnabled = true;
+                aiState = 'ok';
+            } else if (aiCfg && aiCfg.quota_exhausted) {
+                enterAiMaintenance('quota');
             } else {
-                enterAiMaintenance();
+                enterAiMaintenance('nokey');
             }
 
             const badge = $('mode-badge');
@@ -1006,6 +982,11 @@
 
     let phaseTimer = null;
     let phaseIndex = 0;
+    let loaderStarted = 0;
+    let verdictTimer = null;
+    let idleSleepTimer = null;
+    let idleExpireTimer = null;
+    let aiMascotTimer = null;
     let loaderTarget = 0;
     let demoSource = null;
 
@@ -1120,25 +1101,36 @@
     $('analyze-form').addEventListener('submit', async (event) => {
         event.preventDefault();
         clearDemo();
-        setLoading(true, 'url');
+        const formErr = $('yt-form-error');
+        if (formErr) { formErr.classList.add('hidden'); formErr.textContent = ''; }
         $('error-box').classList.add('hidden');
         $('warning-box').classList.add('hidden');
-
+        setLoading(true, 'url');
+        let ok = false;
         try {
             const payload = await postAnalysis('/api/analyze', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     url: $('url').value.trim(),
-                    comment_limit: 10000,
+                    comment_limit: commentLimit,
                     include_comments: true
                 })
             });
             render(payload);
+            ok = true;
         } catch (error) {
-            showError(error.message);
+            if (formErr) {
+                formErr.textContent = error.message;
+                formErr.classList.remove('hidden');
+            }
+            const welcomeView = $('view-welcome');
+            if ($('results') && $('results').classList.contains('hidden') && welcomeView) {
+                welcomeView.classList.remove('hidden');
+            }
         } finally {
             setLoading(false);
+            if (ok) cerrarAnalisis();
         }
     });
 
@@ -1182,22 +1174,465 @@
     // ==================================================================
     // Navegacion entre vistas (SPA): bienvenida / youtube / otras redes.
     // ==================================================================
+    const LIB_KEY = 'bm-biblioteca';
+
+    function loadLibrary() {
+        try {
+            const data = JSON.parse(localStorage.getItem(LIB_KEY) || '[]');
+            return Array.isArray(data) ? data : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveLibrary(items) {
+        localStorage.setItem(LIB_KEY, JSON.stringify(items.slice(0, 20)));
+    }
+
+    function nivelDe(pct) {
+        if (pct >= 20) return 'alto';
+        if (pct >= 8) return 'medio';
+        return 'bajo';
+    }
+
+    function haceCuanto(iso) {
+        const t = iso ? new Date(iso).getTime() : 0;
+        if (!t) return '';
+        const min = Math.max(0, Math.round((Date.now() - t) / 60000));
+        if (min < 1) return 'hace un momento';
+        if (min < 60) return 'hace ' + min + ' min';
+        const horas = Math.round(min / 60);
+        if (horas < 24) return 'hace ' + horas + ' h';
+        const dias = Math.round(horas / 24);
+        return 'hace ' + dias + (dias === 1 ? ' día' : ' días');
+    }
+
+    function abrirAnalisis(url) {
+        if (isBusy) return;
+        const campo = $('url');
+        if (campo && url) {
+            campo.value = url;
+            updateYoutubePreview();
+        }
+        const formErr = $('yt-form-error');
+        if (formErr) { formErr.classList.add('hidden'); formErr.textContent = ''; }
+        const modal = $('yt-modal');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        const dialog = $('yt-dialog');
+        if (dialog) {
+            dialog.classList.remove('alerta-entrada');
+            void dialog.offsetWidth;
+            dialog.classList.add('alerta-entrada');
+        }
+        if (campo) campo.focus();
+    }
+
+    function cerrarAnalisis() {
+        if (isBusy) return;
+        const modal = $('yt-modal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        const form = $('analyze-form');
+        const prog = $('yt-progress');
+        if (form) form.classList.remove('hidden');
+        if (prog) prog.classList.add('hidden');
+    }
+
+    function rememberAnalysis(data) {
+        const source = data.source || {};
+        if (!source.video_id || source.is_demo || source.is_upload) return;
+        const pct = Number(data.metrics && data.metrics.bot_percentage) || 0;
+        const comments = (data.comments || []).slice(0, 40).map((c) => ({
+            author: c.author,
+            text_preview: c.text_preview,
+            bot_score: c.bot_score,
+            is_reply: c.is_reply,
+            published_at: c.published_at,
+            reasons: (c.reasons || []).slice(0, 3)
+        }));
+        const payload = {
+            analysis_id: data.analysis_id,
+            generated_at: data.generated_at,
+            source: source,
+            api: data.api || {},
+            metrics: data.metrics || {},
+            risk: data.risk || {},
+            distribution: data.distribution || {},
+            signals: data.signals || [],
+            feature_averages: data.feature_averages || {},
+            findings: data.findings || [],
+            comments: comments,
+            warnings: data.warnings || []
+        };
+        const prev = loadLibrary();
+        const old = prev.find((v) => v.id === source.video_id);
+        const historial = ((old && old.historial) || []).slice(-5);
+        historial.push({ at: data.generated_at, bots: pct });
+        const item = {
+            id: source.video_id,
+            titulo: source.title || ('Video ' + source.video_id),
+            canal: source.channel || '',
+            url: source.url || ('https://www.youtube.com/watch?v=' + source.video_id),
+            bots: pct,
+            comentarios: (data.metrics && data.metrics.total_comments_analyzed) || 0,
+            historial: historial,
+            payload: payload
+        };
+        saveLibrary([item].concat(prev.filter((v) => v.id !== item.id)));
+        paintExplore();
+        paintSideVideos();
+    }
+
+    function abrirGuardado(id) {
+        const video = loadLibrary().find((v) => v.id === id);
+        if (!video || !video.payload) {
+            abrirAnalisis('https://www.youtube.com/watch?v=' + id);
+            return;
+        }
+        render(video.payload, { fromCache: true });
+    }
+
+    function cumpleCategoria(video, categoria) {
+        if (!categoria) return true;
+        if (categoria === 'varios') return (video.historial || []).length > 1;
+        if (categoria === 'empeoran') {
+            const h = video.historial || [];
+            return h.length > 1 && h[h.length - 1].bots > h[h.length - 2].bots;
+        }
+        return nivelDe(video.bots || 0) === categoria;
+    }
+
+    function tarjetaVideo(video, i) {
+        const nivel = nivelDe(video.bots || 0);
+        const etiqueta = nivel === 'alto' ? 'ALTO RIESGO' : nivel === 'medio' ? 'RIESGO MEDIO' : 'BAJO RIESGO';
+        const tono = nivel === 'alto' ? 'bg-rose-600' : nivel === 'medio' ? 'bg-amber-500 text-stone-900' : 'bg-emerald-600';
+        return '<button type="button" data-id="' + escapeHtml(video.id) + '" class="group min-w-0 text-left anim-up" style="animation-delay:' + (i * 40) + 'ms">'
+            + '<span class="lift-frame block"><span class="lift-media relative block aspect-video overflow-hidden bg-stone-900">'
+            + '<img src="https://img.youtube.com/vi/' + escapeHtml(video.id) + '/hqdefault.jpg" alt="" class="h-full w-full object-cover">'
+            + '<span class="absolute left-2 top-2 rounded px-1.5 py-px text-[11px] font-extrabold tracking-wide text-white ' + tono + '">' + etiqueta + '</span>'
+            + '<span class="absolute bottom-2 left-2 rounded bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">' + formatNumber(video.comentarios || 0) + ' comentarios</span>'
+            + '<span class="absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">' + Number(video.bots || 0).toFixed(0) + '% bots</span>'
+            + '</span></span>'
+            + '<span class="mt-2 block truncate text-sm font-semibold text-stone-900 group-hover:text-brand-600">' + escapeHtml(video.titulo) + '</span>'
+            + '<span class="block truncate text-[13px] text-stone-500">' + escapeHtml(video.canal || 'YouTube') + '</span>'
+            + '<span class="mt-1 block text-[12px] text-stone-400">Analizado ' + escapeHtml(haceCuanto(video.payload && video.payload.generated_at)) + '</span>'
+            + '</button>';
+    }
+
+    function htmlThumb(id) {
+        const base = 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/';
+        return '<img src="' + base + 'maxresdefault.jpg" alt="" decoding="async" draggable="false" class="pointer-events-none h-full w-full object-cover" data-fb="' + base + 'sddefault.jpg|' + base + 'hqdefault.jpg">';
+    }
+
+    function afinarThumbs(root) {
+        root.querySelectorAll('img[data-fb]').forEach((img) => {
+            if (img.dataset.afinado) return;
+            img.dataset.afinado = '1';
+            const pasos = img.dataset.fb.split('|');
+            let i = 0;
+            const caer = () => {
+                if (i >= pasos.length) return;
+                img.src = pasos[i++];
+            };
+            img.addEventListener('error', caer);
+            img.addEventListener('load', () => {
+                if (img.naturalWidth && img.naturalWidth < 400) caer();
+            });
+            if (img.complete && (!img.naturalWidth || img.naturalWidth < 400)) caer();
+        });
+    }
+
+    /** Con 2 videos el anterior y el siguiente son el mismo: se muestra una sola vez. */
+    function vecinosCarrusel(destacados, indice) {
+        const n = destacados.length;
+        const i = ((indice % n) + n) % n;
+        const actual = destacados[i];
+        if (n < 2) return { actual: actual, izquierda: null, derecha: null };
+        const prev = destacados[(i - 1 + n) % n];
+        const next = destacados[(i + 1) % n];
+        let izquierda = prev.id !== actual.id ? prev : null;
+        let derecha = next.id !== actual.id ? next : null;
+        if (izquierda && derecha && izquierda.id === derecha.id) {
+            if (carruselDireccion < 0) derecha = null;
+            else izquierda = null;
+        }
+        return { actual: actual, izquierda: izquierda, derecha: derecha };
+    }
+
+    function htmlCentro(video) {
+        return '<button type="button" data-id="' + escapeHtml(video.id) + '" class="carrusel-centro relative block w-full overflow-hidden border border-stone-200 bg-white text-left">'
+            + '<span class="relative block aspect-video bg-stone-900">' + htmlThumb(video.id) + '</span>'
+            + '<span class="flex flex-wrap items-center gap-3 p-4"><span class="min-w-0 flex-1"><span class="block truncate text-base font-bold text-stone-900">' + escapeHtml(video.titulo) + '</span>'
+            + '<span class="block truncate text-sm text-stone-500">' + escapeHtml(video.canal || '') + ' · ' + escapeHtml(haceCuanto(video.payload && video.payload.generated_at)) + '</span></span>'
+            + '<span class="rounded bg-stone-100 px-3 py-2 text-center"><span class="block text-[11px] uppercase text-stone-500">Bots</span><span class="block text-xl font-extrabold tabular-nums text-stone-900">' + Number(video.bots || 0).toFixed(0) + '%</span></span>'
+            + '<span class="rounded bg-stone-100 px-3 py-2 text-center"><span class="block text-[11px] uppercase text-stone-500">Comentarios</span><span class="block text-xl font-extrabold tabular-nums text-stone-900">' + formatNumber(video.comentarios || 0) + '</span></span>'
+            + '</span></button>';
+    }
+
+    function htmlLado(video, lado) {
+        const paso = lado === 'izquierda' ? -1 : 1;
+        const x = lado === 'izquierda' ? -62 : 62;
+        return '<button type="button" class="carrusel-lado hidden md:block" data-lado="' + lado + '" data-paso="' + paso + '" tabindex="-1" aria-hidden="true" style="transform:translate(-50%,-50%) translateX(' + x + '%) scale(.86);opacity:.45">'
+            + htmlThumb(video.id) + '</button>';
+    }
+
+    function paintCarousel(videos, direccion) {
+        const root = $('explore-carousel');
+        if (!root) return;
+        const destacados = videos.slice(0, 5);
+        if (!destacados.length) { root.innerHTML = ''; carruselIndice = 0; return; }
+        const n = destacados.length;
+        carruselIndice = ((carruselIndice % n) + n) % n;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const vista = vecinosCarrusel(destacados, carruselIndice);
+        const lados = (vista.izquierda ? htmlLado(vista.izquierda, 'izquierda') : '')
+            + (vista.derecha ? htmlLado(vista.derecha, 'derecha') : '');
+        const flechas = n > 1
+            ? '<button type="button" data-paso="-1" aria-label="Anterior" class="absolute left-0 top-1/3 z-20 grid size-11 place-items-center rounded-full border border-stone-200 bg-white text-stone-800 shadow">‹</button>'
+              + '<button type="button" data-paso="1" aria-label="Siguiente" class="absolute right-0 top-1/3 z-20 grid size-11 place-items-center rounded-full border border-stone-200 bg-white text-stone-800 shadow">›</button>'
+            : '';
+        destacados.forEach((v) => { const img = new Image(); img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/maxresdefault.jpg'; });
+
+        const pista = !reduce && direccion && root.querySelector('.carrusel-pista');
+        const viejo = pista && pista.querySelector('.carrusel-centro');
+        if (!viejo || carruselAnimando) {
+            carruselAnimando = false;
+            root.innerHTML = '<div class="carrusel-escena"><div class="carrusel-lados">' + lados + '</div><div class="carrusel-pista relative z-10 mx-auto w-full max-w-3xl md:w-[62%]">' + htmlCentro(vista.actual) + '</div></div>' + flechas;
+            afinarThumbs(root);
+            return;
+        }
+
+        carruselAnimando = true;
+        const ease = 'cubic-bezier(.22, 1.2, .36, 1)';
+        const ms = 460;
+        const entraX = direccion > 0 ? '100%' : '-100%';
+        const saleX = direccion > 0 ? '-100%' : '100%';
+        const caja = document.createElement('div');
+        caja.innerHTML = htmlCentro(vista.actual);
+        const nuevo = caja.firstElementChild;
+        nuevo.classList.add('entra');
+        nuevo.style.position = 'absolute';
+        nuevo.style.inset = '0';
+        nuevo.style.width = '100%';
+        nuevo.style.height = '100%';
+        nuevo.style.pointerEvents = 'none';
+        viejo.style.pointerEvents = 'none';
+        pista.appendChild(nuevo);
+        afinarThumbs(nuevo);
+
+        const cajaLados = root.querySelector('.carrusel-lados');
+        if (cajaLados) {
+            cajaLados.innerHTML = lados;
+            afinarThumbs(cajaLados);
+            cajaLados.querySelectorAll('.carrusel-lado').forEach((el) => {
+                const x = el.dataset.lado === 'izquierda' ? '-62%' : '62%';
+                const desde = direccion > 0 ? '110%' : '-110%';
+                el.animate([
+                    { opacity: 0, transform: 'translate(-50%, -50%) translateX(' + desde + ') scale(.86)' },
+                    { opacity: .45, transform: 'translate(-50%, -50%) translateX(' + x + ') scale(.86)' }
+                ], { duration: ms, easing: ease, fill: 'forwards' });
+            });
+        }
+
+        const sale = viejo.animate([
+            { transform: 'translateX(0)', opacity: 1 },
+            { transform: 'translateX(' + saleX + ')', opacity: 0 }
+        ], { duration: ms, easing: ease, fill: 'forwards' });
+        const entra = nuevo.animate([
+            { transform: 'translateX(' + entraX + ')', opacity: 0 },
+            { transform: 'translateX(0)', opacity: 1 }
+        ], { duration: ms, easing: ease, fill: 'forwards' });
+
+        Promise.all([sale.finished, entra.finished]).then(() => {
+            viejo.remove();
+            nuevo.classList.remove('entra');
+            nuevo.style.position = '';
+            nuevo.style.inset = '';
+            nuevo.style.width = '';
+            nuevo.style.height = '';
+            nuevo.style.pointerEvents = '';
+            nuevo.getAnimations().forEach((a) => a.cancel());
+            if (cajaLados) cajaLados.querySelectorAll('.carrusel-lado').forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+            carruselAnimando = false;
+        }).catch(() => { carruselAnimando = false; });
+    }
+
+    function paintLevels(videos) {
+        const root = $('explore-levels');
+        if (!root) return;
+        const cats = [
+            { id: 'alto', titulo: 'Alto riesgo', detalle: '20% o más de bots', fondo: 'from-rose-600 to-rose-900', icono: 'M12 8v5M12 17h.01M10.3 3.8 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z' },
+            { id: 'medio', titulo: 'Riesgo medio', detalle: 'Entre 8% y 19%', fondo: 'from-amber-500 to-amber-800', icono: 'M12 9v4M12 17h.01M10.3 3.8 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0z' },
+            { id: 'bajo', titulo: 'Bajo riesgo', detalle: 'Menos de 8%', fondo: 'from-emerald-600 to-emerald-900', icono: 'M20 6 9 17l-5-5' },
+            { id: 'varios', titulo: 'Con comparación', detalle: 'Dos o más análisis', fondo: 'from-brand-700 to-brand-900', icono: 'M7 7h10M7 12h10M7 17h6' },
+            { id: 'empeoran', titulo: 'Empeoran', detalle: 'Más bots que antes', fondo: 'from-rose-500 to-brand-800', icono: 'M7 17V7M7 7h10M17 11l-4-4M17 7v4' }
+        ];
+        root.innerHTML = cats.map((cat) => {
+            const total = videos.filter((v) => cumpleCategoria(v, cat.id)).length;
+            const activa = exploreCategoria === cat.id;
+            return '<li><button type="button" data-cat="' + cat.id + '" aria-pressed="' + (activa ? 'true' : 'false') + '" class="group block w-full text-left">'
+                + '<span class="lift-frame block"><span class="lift-media flex aspect-[4/3] flex-col justify-between bg-gradient-to-br p-3 text-white ' + cat.fondo + '">'
+                + '<svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="' + cat.icono + '"/></svg>'
+                + '<span class="text-4xl font-extrabold leading-none tabular-nums">' + total + '</span></span></span>'
+                + '<span class="mt-2 block text-sm font-semibold text-stone-900 group-hover:text-brand-600">' + cat.titulo + '</span>'
+                + '<span class="block text-[13px] text-stone-500">' + cat.detalle + '</span></button></li>';
+        }).join('');
+    }
+
+    function paintExplore() {
+        const videos = loadLibrary();
+        const empty = $('explore-empty');
+        const filled = $('explore-filled');
+        if (empty) empty.classList.toggle('hidden', videos.length > 0);
+        if (filled) filled.classList.toggle('hidden', videos.length === 0);
+        const visibles = videos.filter((v) => cumpleCategoria(v, exploreCategoria));
+        const grid = $('explore-grid');
+        if (grid) {
+            grid.innerHTML = visibles.length
+                ? visibles.map(tarjetaVideo).join('')
+                : '<p class="col-span-full rounded-md border border-dashed border-stone-300 px-4 py-8 text-center text-sm text-stone-500">Ningún video coincide con ese nivel.</p>';
+        }
+        paintCarousel(videos);
+        paintLevels(videos);
+    }
+
+    function paintSideVideos() {
+        const root = $('side-videos');
+        if (!root) return;
+        const videos = loadLibrary();
+        if (!videos.length) {
+            root.innerHTML = '<p class="side-label px-3 py-2 text-xs text-stone-500">Todavía no hay videos. El primero aparece aquí.</p>';
+            return;
+        }
+        root.innerHTML = videos.map((v) => {
+            const nivel = nivelDe(v.bots || 0);
+            const punto = nivel === 'alto' ? 'bg-rose-500' : nivel === 'medio' ? 'bg-amber-500' : 'bg-emerald-500';
+            return '<button type="button" data-id="' + escapeHtml(v.id) + '" class="flex w-full items-center gap-2.5 px-2.5 py-2 text-left hover:bg-stone-100">'
+                + '<img src="https://img.youtube.com/vi/' + escapeHtml(v.id) + '/default.jpg" alt="" class="size-8 shrink-0 rounded-full object-cover">'
+                + '<span class="side-label min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-stone-900">' + escapeHtml(v.titulo) + '</span>'
+                + '<span class="block truncate text-xs text-stone-500">' + escapeHtml(v.canal || 'YouTube') + '</span></span>'
+                + '<span class="side-label inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-stone-600"><span class="h-1.5 w-1.5 rounded-full ' + punto + '"></span>' + Number(v.bots || 0).toFixed(0) + '%</span></button>';
+        }).join('');
+    }
+
+    const NICK_LIGHT = ['#c81e1e', '#d35400', '#b7791f', '#2f855a', '#0f766e', '#0369a1', '#1d4ed8', '#6d28d9', '#a21caf', '#be185d', '#9f1239', '#3f6212', '#0e7490', '#9a3412', '#4338ca', '#a16207'];
+    const NICK_DARK = ['#ff7b72', '#ffa657', '#ffd866', '#7ee787', '#56d4dd', '#79c0ff', '#a5b4fc', '#d2a8ff', '#ff9bce', '#ff8b8b', '#b5e853', '#8be9fd', '#ffb86c', '#f9a8d4', '#86efac', '#fde047'];
+
+    function nickColor(name) {
+        const palette = document.documentElement.classList.contains('dark') ? NICK_DARK : NICK_LIGHT;
+        let hash = 0;
+        const texto = String(name || '?');
+        for (let i = 0; i < texto.length; i += 1) hash = (hash * 33 + texto.charCodeAt(i)) >>> 0;
+        return palette[hash % palette.length];
+    }
+
+    function nickInk() {
+        return document.documentElement.classList.contains('dark') ? '#1c1917' : '#ffffff';
+    }
+
+    function recolorNicks() {
+        document.querySelectorAll('[data-nick]').forEach((el) => {
+            el.style.color = nickColor(el.dataset.nick);
+        });
+        document.querySelectorAll('[data-nick-bg]').forEach((el) => {
+            el.style.backgroundColor = nickColor(el.dataset.nickBg);
+            el.style.color = nickInk();
+        });
+    }
+
+    function paintAuthors(comments) {
+        const list = $('authors-list');
+        if (!list) return;
+        const map = new Map();
+        (comments || []).forEach((c) => {
+            const name = c.author || 'anónimo';
+            const cur = map.get(name) || { n: 0, score: 0 };
+            cur.n += 1;
+            cur.score = Math.max(cur.score, c.bot_score || 0);
+            map.set(name, cur);
+        });
+        setText('authors-count', String(map.size));
+        const rows = Array.from(map.entries()).sort((a, b) => b[1].n - a[1].n).slice(0, 40);
+        list.innerHTML = rows.map(([name, info]) => {
+            const punto = info.score >= 60 ? 'bg-rose-500' : info.score >= 30 ? 'bg-amber-500' : 'bg-emerald-500';
+            const inicial = escapeHtml((name || '?').slice(0, 1).toUpperCase());
+            const color = nickColor(name);
+            return '<div class="flex items-center gap-2 px-3 py-2">'
+                + '<span data-nick-bg="' + escapeHtml(name) + '" class="grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold" style="background-color:' + color + ';color:' + nickInk() + '">' + inicial + '</span>'
+                + '<span class="min-w-0 flex-1"><span data-nick="' + escapeHtml(name) + '" class="block truncate text-sm font-bold" style="color:' + color + '">@' + escapeHtml(name) + '</span>'
+                + '<span class="block text-[11px] text-stone-500">Usuario</span></span>'
+                + '<span class="inline-flex items-center gap-1 text-xs tabular-nums text-stone-600"><span class="h-1.5 w-1.5 rounded-full ' + punto + '"></span>' + info.n + '</span></div>';
+        }).join('');
+    }
+
+    function paintEvolution(data) {
+        const box = $('evolution-box');
+        if (!box) return;
+        const source = data.source || {};
+        const video = source.video_id && loadLibrary().find((v) => v.id === source.video_id);
+        const historial = (video && video.historial) || [];
+        const otraVez = source.video_id
+            ? '<button type="button" id="evo-again" class="mt-3 text-sm font-semibold text-brand-600 hover:underline">Analizar de nuevo</button>'
+            : '';
+        if (historial.length < 2) {
+            box.innerHTML = '<p class="text-sm leading-relaxed text-stone-500">Solo hay un análisis. Analiza el video otra vez para ver cómo cambia.</p>' + otraVez;
+        } else {
+            const max = Math.max.apply(null, historial.map((p) => p.bots).concat([1]));
+            box.innerHTML = '<div class="flex h-28 items-end gap-2">' + historial.map((p) =>
+                '<div class="flex h-full flex-1 flex-col justify-end gap-1"><div class="w-full rounded-t bg-brand-500" style="height:' + Math.max(8, (p.bots / max) * 100) + '%"></div>'
+                + '<span class="text-center text-[10px] tabular-nums text-stone-500">' + Number(p.bots).toFixed(0) + '%</span></div>'
+            ).join('') + '</div>' + otraVez;
+        }
+        const again = $('evo-again');
+        if (again) {
+            again.addEventListener('click', () => {
+                abrirAnalisis(source.url || ('https://www.youtube.com/watch?v=' + source.video_id));
+            });
+        }
+    }
+
+    function aplicarTema(tema) {
+        const oscuro = tema === 'dark';
+        document.documentElement.classList.toggle('dark', oscuro);
+        document.documentElement.style.colorScheme = oscuro ? 'dark' : 'light';
+        try { localStorage.setItem('bm-tema', oscuro ? 'dark' : 'light'); } catch (e) {}
+        const btn = $('theme-toggle');
+        if (btn) {
+            btn.setAttribute('aria-pressed', oscuro ? 'true' : 'false');
+            btn.setAttribute('aria-label', oscuro ? 'Usar modo claro' : 'Usar modo oscuro');
+        }
+        const luna = $('theme-icon-dark');
+        const sol = $('theme-icon-light');
+        if (luna) luna.classList.toggle('hidden', oscuro);
+        if (sol) sol.classList.toggle('hidden', !oscuro);
+        if (typeof paintWelcomeMascot === 'function') {
+            const actual = ($('mascot-welcome') && $('mascot-welcome').dataset.bmState) || 'welcome';
+            paintWelcomeMascot(actual);
+        }
+    }
+
     function goTo(view) {
+        if (view === 'youtube') {
+            abrirAnalisis();
+            return;
+        }
         const views = {
             welcome: 'view-welcome',
-            youtube: 'view-youtube',
             others: 'view-others'
         };
         const target = views[view];
         if (!target) return;
 
+        cerrarAnalisis();
         // Limpia automaticamente el simulador de ataque de bots al cambiar de pagina
         clearDemo();
         // Limpia automaticamente los resultados previos al cambiar de pagina
         clearResults();
 
         $('view-welcome').classList.add('hidden');
-        $('view-youtube').classList.add('hidden');
         $('view-others').classList.add('hidden');
         $(target).classList.remove('hidden');
         const shell = $('main');
@@ -1210,6 +1645,8 @@
         });
         const rail = $('side-rail');
         if (rail) rail.classList.toggle('is-off', view !== 'welcome');
+        if (view === 'welcome' && typeof resetMascotIdle === 'function') resetMascotIdle();
+        else if (typeof pauseWelcomeMascot === 'function') pauseWelcomeMascot();
     }
 
     // Cada red tiene su propia ventana en la vista 'others': elegir una red
@@ -1234,7 +1671,13 @@
         if (os) os.textContent = APP_NAMES[platform];
     }
 
-    $('youtube-back').addEventListener('click', () => goTo('welcome'));
+    $('youtube-back').addEventListener('click', () => cerrarAnalisis());
+    const ytCancel = $('yt-cancel');
+    if (ytCancel) ytCancel.addEventListener('click', () => cerrarAnalisis());
+    const ytBackdrop = $('yt-modal-backdrop');
+    if (ytBackdrop) ytBackdrop.addEventListener('click', () => cerrarAnalisis());
+    const emptyAnalizar = $('empty-analizar');
+    if (emptyAnalizar) emptyAnalizar.addEventListener('click', () => abrirAnalisis());
     $('others-back').addEventListener('click', () => goTo('welcome'));
     const navHome = $('nav-home');
     if (navHome) navHome.addEventListener('click', () => goTo('welcome'));
@@ -1271,6 +1714,8 @@
         if (!root) return;
         root.classList.toggle('hidden', !abierto);
         if (btn) btn.setAttribute('aria-pressed', abierto ? 'true' : 'false');
+        const tip = $('mascot-rules');
+        if (abierto && tip && typeof bmShow === 'function') bmShow(tip, 'ayuda');
     }
     const rulesBtn = $('rules-btn');
     if (rulesBtn) rulesBtn.addEventListener('click', () => setRules(rulesBtn.getAttribute('aria-pressed') !== 'true'));
@@ -1283,7 +1728,13 @@
     const tileRules = $('tile-rules');
     if (tileRules) tileRules.addEventListener('click', () => setRules(true));
     document.addEventListener('keydown', (evento) => {
-        if (evento.key === 'Escape') setRules(false);
+        if (evento.key !== 'Escape') return;
+        const modal = $('yt-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+            cerrarAnalisis();
+            return;
+        }
+        setRules(false);
     });
 
     const sideToggle = $('side-toggle');
@@ -1314,6 +1765,78 @@
     const tileDemo = $('tile-demo');
     if (tileDemo) tileDemo.addEventListener('click', lanzarDemo);
 
+    const themeBtn = $('theme-toggle');
+    if (themeBtn) {
+        const oscuroInicial = document.documentElement.classList.contains('dark');
+        aplicarTema(oscuroInicial ? 'dark' : 'light');
+        themeBtn.addEventListener('click', () => {
+            aplicarTema(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+            if (currentComments.length) {
+                paintAuthors(currentComments);
+                paintComments();
+            }
+            recolorNicks();
+        });
+    }
+
+    document.addEventListener('click', (evento) => {
+        const video = evento.target.closest('#explore-grid [data-id], #explore-carousel [data-id], #side-videos [data-id]');
+        if (video) {
+            abrirGuardado(video.dataset.id);
+            return;
+        }
+        const paso = evento.target.closest('#explore-carousel [data-paso]');
+        if (paso) {
+            if (carruselAnimando) return;
+            const n = Math.min(5, loadLibrary().length) || 1;
+            if (n < 2) return;
+            carruselDireccion = Number(paso.dataset.paso) || 1;
+            carruselIndice = (carruselIndice + carruselDireccion + n) % n;
+            paintCarousel(loadLibrary(), carruselDireccion);
+            return;
+        }
+        const cat = evento.target.closest('#explore-levels [data-cat]');
+        if (cat) {
+            exploreCategoria = exploreCategoria === cat.dataset.cat ? null : cat.dataset.cat;
+            paintExplore();
+            const titulo = $('titulo-recientes');
+            if (titulo) titulo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+
+    const limitPicks = $('limit-picks');
+    if (limitPicks) {
+        limitPicks.addEventListener('click', (evento) => {
+            const boton = evento.target.closest('[data-limit]');
+            if (!boton) return;
+            commentLimit = Number(boton.dataset.limit) || 500;
+            limitPicks.querySelectorAll('[data-limit]').forEach((el) => {
+                const on = el === boton;
+                el.setAttribute('aria-pressed', on ? 'true' : 'false');
+                el.classList.toggle('border-2', on);
+                el.classList.toggle('border-brand-500', on);
+                el.classList.toggle('bg-brand-50', on);
+                el.classList.toggle('border', !on);
+                el.classList.toggle('border-stone-200', !on);
+                el.classList.toggle('bg-stone-100', !on);
+            });
+            const paginas = Math.max(1, Math.round(commentLimit / 100));
+            setText('limit-note', 'Unas ' + paginas + (paginas === 1 ? ' llamada' : ' llamadas') + ' a commentThreads.list. Cada página son 100 comentarios.');
+        });
+    }
+
+    const detailAgain = $('detail-again');
+    if (detailAgain) {
+        detailAgain.addEventListener('click', () => {
+            const href = $('detail-yt') ? $('detail-yt').href : '';
+            const id = parseYouTubeId(href);
+            abrirAnalisis(id ? 'https://www.youtube.com/watch?v=' + id : '');
+        });
+    }
+
+    paintExplore();
+    paintSideVideos();
+
     const simDismiss = $('sim-dismiss');
     if (simDismiss) simDismiss.addEventListener('click', () => {
         localStorage.setItem('bm-sim-visto', '1');
@@ -1341,7 +1864,20 @@
                     + '<span class="min-w-0"><span class="block text-sm font-bold text-brand-700">Analizar este enlace</span>'
                     + '<span class="block truncate text-xs text-stone-500">Video ' + id + '</span></span></button>';
             } else {
-                box.innerHTML = '<p class="px-3 py-2 text-sm text-stone-500">Pega un enlace de YouTube (watch, Shorts o youtu.be).</p>';
+                const qLow = q.toLowerCase();
+                const hits = loadLibrary().filter((v) =>
+                    (v.titulo || '').toLowerCase().includes(qLow) || (v.canal || '').toLowerCase().includes(qLow)
+                ).slice(0, 6);
+                if (!hits.length) {
+                    box.innerHTML = '<p class="px-3 py-2 text-sm text-stone-500">Sin resultados. Pega un enlace para analizar un video nuevo.</p>';
+                } else {
+                    box.innerHTML = hits.map((v) =>
+                        '<button type="button" data-open="' + escapeHtml(v.id) + '" class="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-stone-100">'
+                        + '<img src="https://img.youtube.com/vi/' + escapeHtml(v.id) + '/default.jpg" alt="" class="h-9 w-12 rounded object-cover">'
+                        + '<span class="min-w-0"><span class="block truncate text-sm font-semibold text-stone-900">' + escapeHtml(v.titulo) + '</span>'
+                        + '<span class="block truncate text-xs text-stone-500">' + escapeHtml(v.canal || '') + '</span></span></button>'
+                    ).join('');
+                }
             }
         }
         input.addEventListener('input', paint);
@@ -1361,11 +1897,20 @@
             input.value = '';
             goTo('youtube');
         });
+        box.addEventListener('mousedown', (evento) => {
+            const boton = evento.target.closest('[data-open]');
+            if (!boton) return;
+            evento.preventDefault();
+            input.value = '';
+            box.classList.add('hidden');
+            abrirGuardado(boton.dataset.open);
+        });
     })();
 
     // Un unico oyente para las tarjetas de plataforma: del dataset salen el
     // destino ('youtube' u 'others') y, en su caso, la red a abrir.
-    $('platform-grid').addEventListener('click', (event) => {
+    const platformGrid = $('platform-grid');
+    if (platformGrid) platformGrid.addEventListener('click', (event) => {
         const card = event.target.closest('button[data-platform]');
         if (!card) return;
         const target = card.dataset.target || 'others';
@@ -1499,6 +2044,7 @@
         const id = parseYouTubeId($('url') ? $('url').value : '');
         if (!id) {
             preview.classList.add('hidden');
+            preview.classList.remove('flex');
             return;
         }
         setText('yt-preview-id', 'ID del video: ' + id);
@@ -1506,6 +2052,7 @@
         img.onerror = () => preview.classList.add('hidden');
         img.src = 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg';
         preview.classList.remove('hidden');
+        preview.classList.add('flex');
     }
 
     (function bindYoutubePreview() {
@@ -1534,7 +2081,41 @@
         if (preview) preview.classList.add('hidden');
     }
 
-    /** Loader con fases rotativas y barra que se acerca al 100% sin saltos falsos. */
+    const YT_STEP_TITLES = [
+        'Validar enlace',
+        'Descargar comentarios',
+        'Aplicar las heurísticas',
+        'Calcular el riesgo'
+    ];
+
+    /** Pasos del modal, como el modelo: hecho, en curso o pendiente. */
+    function paintYtSteps(index, phases) {
+        const list = $('yt-steps');
+        if (!list) return;
+        list.innerHTML = phases.map((detalle, i) => {
+            const titulo = YT_STEP_TITLES[i] || detalle;
+            const hecho = i < index;
+            const actual = i === index;
+            const marca = hecho
+                ? '<span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-600 text-white"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>'
+                : actual
+                    ? '<span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-500 text-white"><span class="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent"></span></span>'
+                    : '<span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-stone-100 text-xs font-bold text-stone-500">' + (i + 1) + '</span>';
+            const tono = hecho || actual ? 'text-stone-900' : 'text-stone-400';
+            const sub = actual ? '<span class="block text-xs text-stone-500">' + escapeHtml(detalle) + '</span>' : '';
+            return '<li class="flex items-start gap-3">' + marca
+                + '<span class="min-w-0"><span class="block text-sm font-semibold ' + tono + '">' + escapeHtml(titulo) + '</span>' + sub + '</span></li>';
+        }).join('');
+    }
+
+    function setModalBusy(busy) {
+        ['youtube-back', 'yt-cancel', 'yt-modal-backdrop'].forEach((id) => {
+            const el = $(id);
+            if (el) el.disabled = busy;
+        });
+    }
+
+    /** El video se analiza dentro del modal. El archivo usa la franja de la página. */
     function setLoading(active, mode) {
         const source = mode || 'url';
         const isFile = source === 'file';
@@ -1546,34 +2127,59 @@
         isBusy = active;
         btn.disabled = isBusy;
         upBtn.disabled = isBusy || !selectedFile;
+        setModalBusy(active && !isFile);
 
         $('btn-spinner').classList.toggle('hidden', !active || isFile);
         $('upload-spinner').classList.toggle('hidden', !active || !isFile);
         setText('btn-label', active && !isFile ? 'Analizando...' : 'Analizar');
         setText('upload-label', active && isFile ? 'Analizando...' : 'Analizar archivo');
 
-        loader.classList.toggle('hidden', !active);
+        const form = $('analyze-form');
+        const prog = $('yt-progress');
+        if (!isFile) {
+            if (form) form.classList.toggle('hidden', active);
+            if (prog) prog.classList.toggle('hidden', !active);
+            loader.classList.add('hidden');
+            if (active) {
+                const modal = $('yt-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+            }
+        } else {
+            loader.classList.toggle('hidden', !active);
+        }
         if (!active) { stopPhases(); return; }
 
         const realMode = document.body.dataset.mode === 'real';
         const phases = isFile ? UPLOAD_PHASES : (realMode ? PHASES : SIM_PHASES);
         phaseIndex = 0;
-        setText('loader-phase', phases[0]);
-        animateNumber($('loader-pct'), 0, 0, '%');
+        loaderStarted = Date.now();
+        const phaseId = isFile ? 'loader-phase' : 'yt-phase';
+        const pctId = isFile ? 'loader-pct' : 'yt-pct';
+        const barId = isFile ? 'loader-bar' : 'yt-bar';
+        setText(phaseId, phases[0]);
+        paintLoaderMascot(phases[0], isFile);
+        if (!isFile) paintYtSteps(0, phases);
+        animateNumber($(pctId), 0, 0, '%');
 
         // Cada fase sube el techo de la barra: nunca llega al 100% hasta que
         // el servidor responde de verdad.
         const ceilings = isFile ? [18, 44, 68, 86, 94]
             : (realMode ? [22, 48, 74, 92] : [30, 58, 80, 94]);
         loaderTarget = ceilings[0];
-        advancePhase();
+        animateNumber($(pctId), loaderTarget, 0, '%');
+        setBar(barId, loaderTarget);
 
         phaseTimer = setInterval(() => {
-            phaseIndex = (phaseIndex + 1) % phases.length;
-            setText('loader-phase', phases[phaseIndex]);
-            loaderTarget = ceilings[Math.min(phaseIndex + 1, ceilings.length - 1)];
-            animateNumber($('loader-pct'), loaderTarget, 0, '%');
-            setBar('loader-bar', loaderTarget);
+            if (phaseIndex < phases.length - 1) phaseIndex += 1;
+            setText(phaseId, phases[phaseIndex]);
+            paintLoaderMascot(phases[phaseIndex], isFile);
+            if (!isFile) paintYtSteps(phaseIndex, phases);
+            loaderTarget = ceilings[Math.min(phaseIndex, ceilings.length - 1)];
+            animateNumber($(pctId), loaderTarget, 0, '%');
+            setBar(barId, loaderTarget);
         }, 1100);
     }
 
@@ -1581,18 +2187,200 @@
         if (phaseTimer) { clearInterval(phaseTimer); phaseTimer = null; }
     }
 
-    function advancePhase() {
-        animateNumber($('loader-pct'), loaderTarget, 0, '%');
-        setBar('loader-bar', loaderTarget);
+    function bmErrorState(message) {
+        const m = String(message || '');
+        if (/cuota|agotad|quotaExceeded|dailyLimit/i.test(m)) return 'cuotaYoutube';
+        if (/comentarios desactiv|suficientes|commentsDisabled/i.test(m)) return 'sinComentarios';
+        if (/keyInvalid|forbidden|accessNotConfigured|clave inv[aá]lida|api key/i.test(m)) return 'alerta';
+        if (/no existe|eliminado|404|no encontrado|videoNotFound|resourceNotFound|invalidParameter/i.test(m)) return 'error404';
+        if (/fetch|red|servidor|network|serviceUnavailable|backendError|Failed to fetch/i.test(m)) return 'errorRed';
+        return 'errorRed';
     }
 
     function showError(message) {
         const box = $('error-box');
         if (!box) return;
-        box.innerHTML = '<strong>No se pudo completar el analisis.</strong><br>' + escapeHtml(message);
+        const text = $('error-text');
+        const html = '<strong>No se pudo completar el analisis.</strong><br>' + escapeHtml(message);
+        if (text) text.innerHTML = html;
+        else box.innerHTML = html;
+        const mascot = $('mascot-error');
+        if (mascot && typeof bmShow === 'function') bmShow(mascot, bmErrorState(message));
         box.classList.remove('hidden');
         $('results').classList.add('hidden');
         $('placeholder').classList.remove('hidden');
+    }
+
+    function paintLoaderMascot(phaseText, isFile) {
+        const img = $(isFile ? 'mascot-loader' : 'mascot-yt');
+        if (!img || typeof bmShow !== 'function') return;
+        const elapsed = Date.now() - (loaderStarted || Date.now());
+        if (elapsed > 8000) { bmShow(img, 'esperando'); return; }
+        const t = String(phaseText || '');
+        if (isFile && /leyendo|archivo|columnas|mapeando/i.test(t)) { bmShow(img, 'subiendo'); return; }
+        if (/conectando|generando comentarios|buscando/i.test(t)) { bmShow(img, 'buscando'); return; }
+        if (/extrayendo|heur|calculando|features|riesgo/i.test(t)) { bmShow(img, 'analizando'); return; }
+        bmShow(img, isFile ? 'subiendo' : 'buscando');
+    }
+
+    function verdictMascotState(data) {
+        const level = (data.risk && data.risk.level) || '';
+        const metrics = data.metrics || {};
+        const findings = JSON.stringify(data.findings || []).toLowerCase();
+        if (metrics.burst_detected || (metrics.link_ratio || 0) >= 20 || /spam|ráfaga|rafaga|cluster/.test(findings)) return 'spam';
+        if (level === 'high' || level === 'critical') return 'bot';
+        if (level === 'low') return 'humano';
+        return 'medidor';
+    }
+
+    function paintVerdictMascots(data) {
+        if (typeof bmShow !== 'function') return;
+        const finalState = verdictMascotState(data);
+        const main = $('mascot-verdict');
+        const meter = $('mascot-meter');
+        if (verdictTimer) clearTimeout(verdictTimer);
+        if (main) bmShow(main, 'exito');
+        if (meter) meter.classList.add('hidden');
+        verdictTimer = setTimeout(() => {
+            if (main) bmShow(main, finalState);
+            if (!meter) return;
+            if (finalState === 'medidor') meter.classList.add('hidden');
+            else { meter.classList.remove('hidden'); bmShow(meter, 'medidor'); }
+        }, 1400);
+    }
+
+    function pauseWelcomeMascot() {
+        const wrap = $('mascot-welcome-wrap');
+        const video = wrap && wrap.querySelector('video');
+        if (video) video.pause();
+    }
+
+    /** MP4 solo con fondo claro. En oscuro o con movimiento reducido, GIF/SVG. */
+    function paintWelcomeMascot(state) {
+        if (typeof bmShow !== 'function' || typeof BM_STATES === 'undefined') return;
+        state = state || 'welcome';
+        const wrap = $('mascot-welcome-wrap');
+        const img = $('mascot-welcome');
+        if (!img) return;
+        img.dataset.bmState = state;
+        const spec = BM_STATES[state];
+        const dark = document.documentElement.classList.contains('dark');
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const useVideo = !dark && !reduce && spec;
+        let video = wrap && wrap.querySelector('video');
+        if (useVideo) {
+            if (!video && wrap) {
+                video = document.createElement('video');
+                video.className = 'bm-mascota bm-mascota--video';
+                video.autoplay = true;
+                video.muted = true;
+                video.loop = true;
+                video.playsInline = true;
+                video.setAttribute('aria-hidden', 'true');
+                video.width = 160;
+                video.height = 160;
+                wrap.insertBefore(video, img);
+            }
+            const src = '/animacion/' + spec.ver + '/' + spec.slug + '.mp4';
+            if (video) {
+                video.hidden = false;
+                if (video.getAttribute('src') !== src) video.src = src;
+                const play = video.play();
+                if (play && play.catch) play.catch(() => {});
+                video.onerror = () => {
+                    video.hidden = true;
+                    img.hidden = false;
+                    bmShow(img, state);
+                };
+            }
+            img.hidden = true;
+            img.removeAttribute('src');
+            return;
+        }
+        if (video) {
+            video.pause();
+            video.hidden = true;
+            video.removeAttribute('src');
+            video.load();
+        }
+        img.hidden = false;
+        bmShow(img, state, reduce ? 'svg' : undefined);
+    }
+
+    function resetMascotIdle() {
+        if (idleSleepTimer) clearTimeout(idleSleepTimer);
+        if (idleExpireTimer) clearTimeout(idleExpireTimer);
+        const welcome = $('view-welcome');
+        if (!welcome || welcome.classList.contains('hidden')) return;
+        const img = $('mascot-welcome');
+        if (img && img.dataset.bmState && img.dataset.bmState !== 'welcome') paintWelcomeMascot('welcome');
+        else if (!img || !img.dataset.bmState) paintWelcomeMascot('welcome');
+        idleSleepTimer = setTimeout(() => paintWelcomeMascot('durmiendo'), 90000);
+        idleExpireTimer = setTimeout(() => paintWelcomeMascot('sesionExpirada'), 8 * 60 * 1000);
+    }
+
+    function paintAiMascot(state) {
+        if (typeof bmShow !== 'function') return;
+        [$('mascot-ai-btn'), $('mascot-ai-panel')].forEach((img) => {
+            if (!img) return;
+            const prev = img.getAttribute('src');
+            bmShow(img, state);
+            if (img.getAttribute('src') !== prev) {
+                img.classList.add('bm-avatar-swap');
+                setTimeout(() => img.classList.remove('bm-avatar-swap'), 180);
+            }
+        });
+    }
+
+    const AI_MOODS = (typeof BM_AVATAR !== 'undefined' && BM_AVATAR.length)
+        ? BM_AVATAR
+        : ['welcome', 'pensando', 'meGusta', 'medidor', 'tip', 'ayuda', 'exito', 'humano'];
+    let aiMoodIndex = 0;
+    let aiMoodTimer = null;
+    let aiMoodUntil = 0;
+    let aiMaintReason = 'nokey';
+
+    function stopAiMood() {
+        if (aiMoodTimer) { clearInterval(aiMoodTimer); aiMoodTimer = null; }
+    }
+
+    /** En reposo el avatar recorre el arreglo de emociones. Un evento lo interrumpe. */
+    function startAiMood() {
+        stopAiMood();
+        if (aiState === 'maintenance') {
+            paintAiMascot('mantenimiento');
+            return;
+        }
+        if (prefersReducedMotion) {
+            paintAiMascot('welcome');
+            return;
+        }
+        paintAiMascot(AI_MOODS[aiMoodIndex % AI_MOODS.length]);
+        aiMoodTimer = setInterval(() => {
+            if (aiState === 'maintenance') { paintAiMascot('mantenimiento'); return; }
+            if (aiBusy || Date.now() < aiMoodUntil) return;
+            aiMoodIndex = (aiMoodIndex + 1) % AI_MOODS.length;
+            paintAiMascot(AI_MOODS[aiMoodIndex]);
+        }, 4800);
+    }
+
+    function reactAi(state, holdMs) {
+        if (aiState === 'maintenance' && state !== 'mantenimiento') return;
+        paintAiMascot(state);
+        aiMoodUntil = Date.now() + (holdMs || 2400);
+        const at = AI_MOODS.indexOf(state);
+        if (at >= 0) aiMoodIndex = at;
+    }
+
+    function moodFromText(text) {
+        const t = String(text || '').toLowerCase();
+        if (/no sé|no se |no pude|error|mantenimiento|no está disponible|no esta disponible/.test(t)) return 'errorRed';
+        if (/spam|ráfaga|rafaga/.test(t)) return 'spam';
+        if (/riesgo alto|sospecha alta|muchos bots/.test(t)) return 'bot';
+        if (/riesgo bajo|orgánic|organic|humanos|personas reales/.test(t)) return 'humano';
+        if (/clave|seguridad|rechazad/.test(t)) return 'alerta';
+        if (/te recomiendo|conviene|deberías|deberias/.test(t)) return 'tip';
+        return 'exito';
     }
 
     // ==================================================================
@@ -1621,6 +2409,15 @@
         renderSignals(data.signals);
         renderFindings(data.findings);
         renderComments(data.comments);
+        if (!opts.fromCache) rememberAnalysis(data);
+        paintEvolution(data);
+        const welcomeView = $('view-welcome');
+        if (welcomeView) welcomeView.classList.add('hidden');
+        const othersView = $('view-others');
+        if (othersView) othersView.classList.add('hidden');
+        const railNow = $('side-rail');
+        if (railNow) railNow.classList.add('is-off');
+        cerrarAnalisis();
 
         // El robot toma nota del analisis y ofrece su resumen automatico.
         aiLastAnalysis = buildAiContext(data);
@@ -1674,6 +2471,7 @@
                    : level === 'medium' ? 'border-amber-200 bg-amber-50 text-amber-800'
                    : 'border-emerald-200 bg-emerald-50 text-emerald-700');
         }
+        paintVerdictMascots(data);
     }
 
     function renderDistribution(distribution, total) {
@@ -1683,6 +2481,13 @@
             setBar(id, pct);
             setText(id + '-label', value + ' (' + pct.toFixed(0) + '%)');
         });
+        const donut = $('mix-donut');
+        if (donut) {
+            const safeTotal = total || 1;
+            const low = ((distribution.low || 0) / safeTotal) * 100;
+            const med = low + ((distribution.medium || 0) / safeTotal) * 100;
+            donut.style.background = 'conic-gradient(#10b981 0 ' + low + '%, #f59e0b ' + low + '% ' + med + '%, #f43f5e ' + med + '% 100%)';
+        }
     }
 
     function renderKpis(metrics, averages) {
@@ -1752,25 +2557,65 @@
         const max = Math.max.apply(null, bins.concat([1]));
 
         $('histogram').innerHTML = bins.map((n, i) => {
-            const height = (n / max) * 100;
+            const height = n ? Math.max((n / max) * 100, 2) : 0;
             const color = i <= 2 ? RISK_HEX.low : i <= 4 ? RISK_HEX.medium : i <= 6 ? RISK_HEX.high : RISK_HEX.critical;
+            const label = 'Scores ' + (i * 10) + '-' + (i * 10 + 9) + ': ' + n + ' comentarios';
             return `
-                <div class="group relative flex h-full flex-1 flex-col justify-end" title="Scores ${i * 10}-${i * 10 + 9}: ${n} comentarios">
-                    <div class="hist-bar w-full rounded-t-md"
-                         style="height:${height}%;background-image:linear-gradient(180deg,${color},${color}55)"></div>
-                    <span class="absolute -top-6 left-1/2 hidden -translate-x-1/2 text-[10px] font-semibold bg-white border border-stone-200 px-1.5 py-0.5 rounded shadow-xs text-stone-700 group-hover:block">${n}</span>
+                <div class="flex h-full min-w-0 flex-1 flex-col" aria-label="${label}">
+                    <span class="flex h-5 shrink-0 items-end justify-center text-[10px] font-semibold tabular-nums leading-none text-stone-500">${n}</span>
+                    <div class="flex min-h-0 flex-1 items-end">
+                        <div class="hist-bar w-full rounded-t-md"
+                             style="height:0;background-image:linear-gradient(180deg,${color},${color}55)"
+                             data-h="${height}"></div>
+                    </div>
                 </div>`;
         }).join('');
 
         requestAnimationFrame(() => {
             document.querySelectorAll('#histogram .hist-bar').forEach((el, i) => {
                 el.style.transition = 'height .9s cubic-bezier(.16,1,.3,1) ' + (i * 55) + 'ms';
+                el.style.height = el.dataset.h + '%';
             });
         });
     }
 
+    function stopDetailPlayer() {
+        const player = $('detail-player');
+        if (!player) return;
+        player.classList.add('hidden');
+        player.removeAttribute('src');
+        delete player.dataset.vid;
+    }
+
+    function showDetailPlayer(videoId, title) {
+        const player = $('detail-player');
+        const thumb = $('detail-thumb');
+        if (!player || !videoId) return;
+        if (player.dataset.vid !== videoId) {
+            player.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) + '?rel=0&modestbranding=1';
+            player.dataset.vid = videoId;
+        }
+        player.title = title ? ('Video de YouTube: ' + title) : 'Video de YouTube';
+        player.classList.remove('hidden');
+        if (thumb) thumb.classList.add('hidden');
+    }
+
     function renderSource(data) {
         const s = data.source || {};
+        const thumb = $('detail-thumb');
+        const link = $('detail-yt');
+        const canPlay = s.video_id && !s.is_upload && !s.is_demo;
+        const fallback = $('detail-fallback');
+        if (fallback) {
+            fallback.classList.toggle('hidden', canPlay);
+            fallback.classList.toggle('grid', !canPlay);
+        }
+        if (!canPlay) stopDetailPlayer();
+        if (thumb && !canPlay) {
+            thumb.classList.add('hidden');
+            thumb.removeAttribute('src');
+        }
+        if (link && (s.is_upload || !s.video_id)) link.classList.add('hidden');
 
         // Archivo subido (TikTok, Instagram, X...): la "URL" es el nombre del
         // fichero y el rastro es el del parser, no el de la YouTube Data API.
@@ -1791,6 +2636,15 @@
         parts.push(plural(data.metrics.total_comments_analyzed || 0, 'comentario analizado', 'comentarios analizados'));
         setText('video-meta', parts.join(' · '));
         setText('results-source-summary', title + ' · ' + plural(data.metrics.total_comments_analyzed || 0, 'comentario', 'comentarios'));
+        if (canPlay) showDetailPlayer(s.video_id, title);
+        if (link) {
+            if (s.video_id && !s.is_upload) {
+                link.href = s.url || ('https://www.youtube.com/watch?v=' + s.video_id);
+                link.classList.remove('hidden');
+            } else {
+                link.classList.add('hidden');
+            }
+        }
         renderApiMeta(data);
     }
 
@@ -1838,20 +2692,18 @@
             return;
         }
         const max = signals[0].average_contribution || 1;
-        list.innerHTML = signals.map((signal, i) => {
+        list.innerHTML = signals.map((signal) => {
             const width = (signal.average_contribution / max) * 100;
             const gradient = SIGNAL_GRADIENT[signal.key] || 'linear-gradient(90deg,#ff5c35,#ff7a4d)';
             return `
-                <div class="anim-up" style="animation-delay:${i * 70}ms">
-                    <div class="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
-                        <span class="text-sm font-medium text-stone-800">${escapeHtml(signal.label)}</span>
-                        <span class="font-mono text-[10px] text-stone-500">${signal.average_contribution} pts · peso ${signal.weight} · ${signal.flagged} afectados</span>
-                    </div>
-                    <div class="track bg-stone-200/80">
+                <article class="signal-card">
+                    <h3 class="text-sm font-medium leading-5 text-stone-800">${escapeHtml(signal.label)}</h3>
+                    <p class="font-mono text-[10px] leading-4 text-stone-500">${signal.average_contribution} pts · peso ${signal.weight} · ${signal.flagged} afectados</p>
+                    <div class="track w-full self-center bg-stone-200/80">
                         <div class="fill fill-stripe" style="background-image:${gradient}" data-width="${width}"></div>
                     </div>
-                    <p class="mt-1.5 text-[11px] leading-relaxed text-stone-500">${escapeHtml(signal.description)}</p>
-                </div>`;
+                    <p class="text-[11px] leading-relaxed text-stone-500">${escapeHtml(signal.description)}</p>
+                </article>`;
         }).join('');
 
         requestAnimationFrame(() => {
@@ -1882,12 +2734,23 @@
     function renderComments(comments) {
         currentComments = comments || [];
         showingAll = false;
+        commentFilter = 'all';
+        document.querySelectorAll('#comment-filters [data-filter]').forEach((el) => {
+            const on = el.dataset.filter === 'all';
+            el.classList.toggle('filtro-on', on);
+            el.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
         setText('toggle-all', 'Ver todos');
+        paintAuthors(currentComments);
         paintComments();
     }
 
     function paintComments() {
-        const subset = showingAll ? currentComments : currentComments.slice(0, 8);
+        let rows = currentComments;
+        if (commentFilter === 'bots') rows = rows.filter((c) => (c.bot_score || 0) >= 60);
+        else if (commentFilter === 'sosp') rows = rows.filter((c) => (c.bot_score || 0) >= 30 && (c.bot_score || 0) < 60);
+        else if (commentFilter === 'reales') rows = rows.filter((c) => (c.bot_score || 0) < 30);
+        const subset = showingAll ? rows : rows.slice(0, 12);
         const list = $('comments-list');
         if (!list) return;
 
@@ -1908,7 +2771,7 @@
             <article class="px-3 py-2.5 text-[13px] leading-5 hover:bg-stone-50 ${comment.bot_score >= 60 ? 'border-l-2 border-rose-500 bg-rose-50/40' : ''}">
                 <div class="flex items-center gap-2">
                     <span class="inline-flex h-5 shrink-0 items-center rounded px-1.5 text-[11px] font-bold tabular-nums ${scoreColor(comment.bot_score)}" title="${scoreLabel(comment.bot_score)}">${comment.bot_score}%</span>
-                    <span class="min-w-0 truncate font-bold text-stone-900">@${escapeHtml(comment.author)}</span>
+                    <span data-nick="${escapeHtml(comment.author || '')}" class="min-w-0 truncate font-bold" style="color:${nickColor(comment.author)}">@${escapeHtml(comment.author)}</span>
                     ${comment.is_reply ? '<span class="shrink-0 rounded bg-stone-100 px-1 text-[10px] font-semibold text-stone-600">Respuesta</span>' : ''}
                     <span class="ml-auto shrink-0 text-[11px] text-stone-400">${comment.published_at ? formatDate(comment.published_at) : ''}</span>
                 </div>
@@ -1920,9 +2783,23 @@
     $('toggle-all').addEventListener('click', () => {
         if (!currentComments.length) return;
         showingAll = !showingAll;
-        setText('toggle-all', showingAll ? 'Ver solo los 8 primeros' : 'Ver todos');
+        setText('toggle-all', showingAll ? 'Ver menos' : 'Ver todos');
         paintComments();
     });
+    const commentFilters = $('comment-filters');
+    if (commentFilters) {
+        commentFilters.addEventListener('click', (evento) => {
+            const boton = evento.target.closest('[data-filter]');
+            if (!boton) return;
+            commentFilter = boton.dataset.filter;
+            commentFilters.querySelectorAll('[data-filter]').forEach((el) => {
+                const on = el === boton;
+                el.classList.toggle('filtro-on', on);
+                el.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            paintComments();
+        });
+    }
 
     // ==================================================================
     // Demo en vivo: Server-Sent Events (muro que se actualiza solo)
@@ -1949,6 +2826,7 @@
         const dot = $('demo-btn-dot');
         if (dot) dot.classList.add('breath');
         setText('demo-status', 'Conectando con el stream...');
+        if (typeof bmShow === 'function') bmShow($('mascot-demo'), 'buscando');
         setBar('demo-progress', 0);
         setText('demo-stat-total', '0');
         setText('demo-stat-bots', '0');
@@ -1960,6 +2838,7 @@
         demoSource.addEventListener('start', (event) => {
             const data = JSON.parse(event.data);
             setText('demo-status', 'Ataque en curso · ' + data.total + ' comentarios · ' + data.source.title);
+            if (typeof bmShow === 'function') bmShow($('mascot-demo'), 'spam');
             if (data.warnings && data.warnings.length) {
                 const box = $('warning-box');
                 if (box) {
@@ -1994,6 +2873,7 @@
 
         demoSource.onerror = () => {
             showOfflineBanner(window.location.protocol === 'file:');
+            if (typeof bmShow === 'function') bmShow($('mascot-demo'), 'errorRed');
             setText('demo-status', 'Stream interrumpido. Comprueba que la app esta corriendo '
                 + '(python app.py) y que abriste http://localhost:8000, no el archivo directamente.');
             stopDemo();
@@ -2013,12 +2893,12 @@
         card.className = 'anim-pop rounded-xl border px-4 py-3 transition shadow-xs ' + tone;
         card.innerHTML = `
             <div class="flex items-start gap-3">
-                <span class="mt-0.5 min-w-[2.9rem] rounded-md bg-white border border-stone-200 px-2 py-0.5 text-center font-mono text-xs font-semibold tabular-nums ${chip}">
+                <span class="mt-0.5 min-w-[2.9rem] rounded-md bg-stone-100 border border-stone-200 px-2 py-0.5 text-center font-mono text-xs font-semibold tabular-nums ${chip}">
                     ${comment.bot_score}
                 </span>
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-[11px] text-stone-500">
-                        <span class="text-stone-800 font-medium">@${escapeHtml(comment.author)}</span>
+                        <span data-nick="${escapeHtml(comment.author || '')}" class="font-bold" style="color:${nickColor(comment.author)}">@${escapeHtml(comment.author)}</span>
                         ${comment.is_reply ? ' · respuesta' : ''}
                     </p>
                     <p class="mt-0.5 truncate text-sm text-stone-800">${escapeHtml(comment.text_preview)}</p>
@@ -2074,6 +2954,7 @@
     function clearResults() {
         const results = $('results');
         if (results) results.classList.add('hidden');
+        stopDetailPlayer();
         const analysisId = $('analysis-id');
         if (analysisId) analysisId.textContent = '';
         const errorBox = $('error-box');
@@ -2146,11 +3027,15 @@
         if (panel) panel.classList.remove('hidden');
         const unread = $('ai-unread');
         if (unread) unread.classList.add('hidden');
+        if (aiState === 'maintenance') paintAiMascot('mantenimiento');
+        else reactAi('welcome', 2200);
     }
 
     function closeAiPanel() {
         const panel = $('ai-panel');
         if (panel) panel.classList.add('hidden');
+        if (aiMascotTimer) clearTimeout(aiMascotTimer);
+        reactAi(aiState === 'maintenance' ? 'mantenimiento' : 'despedida', 1600);
     }
 
     function scrollAiMessages() {
@@ -2408,10 +3293,12 @@
      * con animacion de taller (engranaje girando + balanceo) y el chat queda
      * en solo lectura hasta que vuelva la clave o la cuota diaria.
      */
-    function enterAiMaintenance() {
+    function enterAiMaintenance(reason) {
         aiState = 'maintenance';
+        aiMaintReason = reason || 'nokey';
         aiEnabled = false;
         stopTypewriter();
+        stopAiMood();
         const widget = $('ai-widget');
         if (widget) widget.classList.add('ai-maintenance');
         const gear = $('ai-gear');
@@ -2425,6 +3312,20 @@
         if (send) send.disabled = true;
         const suggestions = $('ai-suggestions');
         if (suggestions) suggestions.classList.add('hidden');
+        paintAiMascot('mantenimiento');
+    }
+
+    function maintenanceCopy() {
+        if (aiMaintReason === 'quota') {
+            return 'Estoy en mantenimiento: se agotaron las consultas gratuitas de hoy. '
+                + 'Vuelve más tarde; el resto de BotMeter sigue funcionando.';
+        }
+        if (aiMaintReason === 'badkey') {
+            return 'Estoy en mantenimiento: Groq rechazó la clave. '
+                + 'Revisa GROQ_API_KEY y reinicia la app.';
+        }
+        return 'Estoy en mantenimiento: el servidor no tiene una clave de Groq activa. '
+            + 'Pon GROQ_API_KEY en el entorno y reinicia la app. El resto de BotMeter sigue funcionando.';
     }
 
     /** Aviso de mantenimiento; solo una vez por conversacion. */
@@ -2433,14 +3334,10 @@
         if (!box) return;
         const last = box.lastElementChild;
         if (last && last.dataset.maint === '1') return;
-        const message = addAiMessage('robot',
-            'Estoy en mantenimiento: se agotaron las consultas gratuitas de hoy '
-            + 'o aun no hay clave configurada en el servidor. Volvere en cuanto '
-            + 'se restablezca; el resto de BotMeter sigue funcionando con normalidad.',
-            'ai-msg-error');
+        const text = maintenanceCopy();
+        const message = addAiMessage('robot', text, 'ai-msg-error');
         if (message) message.dataset.maint = '1';
-        speakAi('Estoy en mantenimiento. Volveré en cuanto se restablezca; '
-            + 'el resto de BotMeter sigue funcionando con normalidad.');
+        speakAi(text);
     }
 
     /** Resumen automatico tras cada analisis (YouTube, archivo o demo). */
@@ -2456,7 +3353,9 @@
         aiSummaryRunning = true;
 
         openAiPanel();
+        reactAi('pensando', 30000);
         const typing = addAiTyping();
+        let shown = 'exito';
         try {
             const response = await fetch('/api/ai/summary', {
                 method: 'POST',
@@ -2469,6 +3368,7 @@
             if (payload && payload.enabled) {
                 const text = payload.summary
                     + (payload.recommendations ? '\n\n' + payload.recommendations : '');
+                shown = moodFromText(text);
                 const message = addAiMessage('robot', '');
                 if (message) typewrite(message, text, () => {
                     pushAiHistory('assistant', text);
@@ -2477,11 +3377,13 @@
                     }
                 });
             } else {
-                if (payload && /configurado|configurada|limite gratuito|mantenimiento/i.test(payload.error || '')) {
-                    enterAiMaintenance();
+                if (payload && /configurado|configurada|limite gratuito|rechaz|mantenimiento/i.test(payload.error || '')) {
+                    enterAiMaintenance(/limite gratuito/i.test(payload.error) ? 'quota'
+                        : /rechaz/i.test(payload.error) ? 'badkey' : 'nokey');
                     showAiMaintenanceNotice();
                     return;
                 }
+                shown = 'errorRed';
                 addAiMessage('robot',
                     (payload && payload.error)
                     || 'El asistente no está disponible ahora mismo.',
@@ -2489,11 +3391,13 @@
             }
         } catch (e) {
             removeAiNode(typing);
+            shown = 'errorRed';
             addAiMessage('robot',
                 'No se pudo contactar con el asistente. Inténtalo de nuevo más tarde.',
                 'ai-msg-error');
         } finally {
             aiSummaryRunning = false;
+            if (aiState !== 'maintenance') reactAi(shown, 2800);
             if (aiSummaryPending) { aiSummaryPending = false; requestAiSummary(); }
         }
     }
@@ -2512,9 +3416,12 @@
         addAiMessage('user', question);
         const suggestions = $('ai-suggestions');
         if (suggestions) suggestions.classList.add('hidden');
-
+        reactAi('enviado', 900);
+        if (aiMascotTimer) clearTimeout(aiMascotTimer);
         setAiBusy(true);
+        aiMascotTimer = setTimeout(() => { if (aiBusy) reactAi('pensando', 30000); }, 700);
         const typing = addAiTyping();
+        let shown = 'exito';
         try {
             const response = await fetch('/api/ai/ask', {
                 method: 'POST',
@@ -2529,6 +3436,7 @@
             removeAiNode(typing);
 
             if (payload && payload.enabled) {
+                shown = moodFromText(payload.answer);
                 const message = addAiMessage('robot', '');
                 if (message) {
                     typewrite(message, payload.answer, () => {
@@ -2539,11 +3447,13 @@
                     });
                 }
             } else {
-                if (payload && /configurado|configurada|limite gratuito|mantenimiento/i.test(payload.error || '')) {
-                    enterAiMaintenance();
+                if (payload && /configurado|configurada|limite gratuito|rechaz|mantenimiento/i.test(payload.error || '')) {
+                    enterAiMaintenance(/limite gratuito/i.test(payload.error) ? 'quota'
+                        : /rechaz/i.test(payload.error) ? 'badkey' : 'nokey');
                     showAiMaintenanceNotice();
                     return;
                 }
+                shown = 'errorRed';
                 addAiMessage('robot',
                     (payload && payload.error)
                     || 'No se pudo responder ahora mismo. Inténtalo de nuevo.',
@@ -2551,11 +3461,13 @@
             }
         } catch (e) {
             removeAiNode(typing);
+            shown = 'errorRed';
             addAiMessage('robot',
                 'No se pudo contactar con el asistente. Revisa que la app siga activa.',
                 'ai-msg-error');
         } finally {
             setAiBusy(false);
+            if (aiState !== 'maintenance') reactAi(shown, 2800);
             const input = $('ai-input');
             if (input) input.focus();
         }
@@ -2667,6 +3579,12 @@
             try { sessionStorage.setItem('bw_ai_greeted', '1'); } catch (e) {}
         }, 1600);
     })();
+
+    configReady.then(() => startAiMood());
+    resetMascotIdle();
+    ['pointerdown', 'keydown'].forEach((evento) => {
+        document.addEventListener(evento, resetMascotIdle);
+    });
 </script>
 </body>
 </html>

@@ -1,0 +1,64 @@
+/* Tokens de marca y tamaño de la mascota. La UI sigue con el acento #ff5c35. */
+:root {
+  --bm-primario: #102A2E;
+  --bm-acento: #D94E28;
+  --bm-calido: #E89B5A;
+  --bm-grafico: #244B52;
+  --bm-fondo: #F7F8F9;
+  --bm-tarjeta: #FFFFFF;
+  --bm-texto-2: #5A6B70;
+  --bm-borde: #E2E6EA;
+  --bm-youtube: #FF0000; /* SOLO el icono de YouTube */
+}
+
+.bm-mascota { width: 160px; height: 160px; display: block; object-fit: contain; }
+.bm-mascota--sm { width: 96px; height: 96px; }
+.bm-avatar { width: 40px; height: 40px; display: block; object-fit: contain; }
+.bm-avatar--chat { width: 64px; height: 64px; }
+.bm-mascota-btn { width: 176px; height: 176px; display: block; object-fit: contain; background: none; }
+#mascot-ai-btn,
+#mascot-ai-panel { transition: opacity .22s ease; }
+.bm-avatar-swap { opacity: .4; }
+#ai-open { border: 0; background: transparent; box-shadow: none; border-radius: 0; }
+#ai-gear { display: none !important; }
+@media (max-width: 639px) {
+  .bm-mascota-btn { width: 148px; height: 148px; }
+}
+.bm-logo { display: block; height: 2rem; width: auto; object-fit: contain; }
+.bm-mascota.hidden,
+.bm-avatar.hidden,
+.bm-logo.hidden,
+.bm-mascota[hidden],
+.bm-avatar[hidden],
+.bm-logo[hidden] { display: none !important; }
+/* 25 % de la altura del logo (2rem) */
+.bm-logo-safe { padding: 0.5rem; }
+
+/* Horizontal en claro; icono en móvil. Blanco solo sobre fondo oscuro, sin placa. */
+.bm-logo--blanco { display: none; }
+.bm-logo--color.bm-logo--wide { display: none; }
+.bm-logo--color.bm-logo--icon { display: block; }
+@media (min-width: 640px) {
+  .bm-logo--color.bm-logo--wide { display: block; }
+  .bm-logo--color.bm-logo--icon { display: none; }
+}
+html.dark .bm-logo--color { display: none; }
+html.dark .bm-logo--blanco.bm-logo--icon { display: block; }
+@media (min-width: 640px) {
+  html.dark .bm-logo--blanco.bm-logo--wide { display: block; }
+  html.dark .bm-logo--blanco.bm-logo--icon { display: none; }
+}
+.bm-logo--footer.bm-logo--blanco { display: none; }
+html.dark .bm-logo--footer.bm-logo--color { display: none; }
+html.dark .bm-logo--footer.bm-logo--blanco { display: block; height: 2rem; width: auto; }
+
+/* MP4 (fondo sólido #F7F8F9) solo en este bloque y solo en claro. */
+.bm-mascota-wrap { position: relative; width: 160px; height: 160px; }
+.bm-mascota-wrap .bm-mascota { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+html:not(.dark) .bm-mascota-wrap { background: #F7F8F9; }
+
+.bm-yt-play { color: var(--bm-youtube); flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-mascota--video { display: none !important; }
+}

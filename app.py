@@ -63,7 +63,8 @@ from urllib.parse import parse_qs, urlparse
 import pandas as pd
 import requests
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import AliasChoices, BaseModel, Field, field_validator
@@ -92,6 +93,8 @@ class Settings(BaseSettings):
         extra="ignore",
         case_sensitive=False,
         populate_by_name=True,
+        # LLM_API_KEY= vacío no debe tapar GROQ_API_KEY.
+        env_ignore_empty=True,
     )
 
     app_name: str = Field(default="BotMeter", validation_alias=AliasChoices("APP_NAME", "app_name"))
@@ -2825,6 +2828,7 @@ proporcionado: nunca inventes cifras ni veredictos que no esten ahi.
 # Errores de la IA traducidos a algo que el usuario pueda entender.
 LLM_ERROR_MESSAGES = {
     "no_key": "El asistente IA no esta configurado en este despliegue.",
+    "bad_key": "La clave de Groq fue rechazada. Revisa GROQ_API_KEY y reinicia la app.",
     "quota": "El asistente ha alcanzado su limite gratuito por hoy. "
              "Vuelve a probarle mas tarde; el resto de la app funciona con normalidad.",
     "timeout": "El asistente tardo demasiado en responder. Intentalo de nuevo en un momento.",
@@ -2883,7 +2887,7 @@ def _call_llm(messages: list[dict[str, str]]) -> tuple[Optional[str], Optional[s
         _LLM_QUOTA_UNTIL = time.time() + 30 * 60
         return None, "quota"
     if response.status_code in (401, 403):
-        return None, "no_key"
+        return None, "bad_key"
     if response.status_code != 200:
         return None, "bad_response"
 
@@ -3011,10 +3015,69 @@ app = FastAPI(
     default_response_class=Utf8JSONResponse,
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+
+PUBLIC_DIR = BASE_DIR / "public"
+if (PUBLIC_DIR / "animacion").is_dir():
+    app.mount("/animacion", StaticFiles(directory=str(PUBLIC_DIR / "animacion")), name="animacion")
+if (PUBLIC_DIR / "logos").is_dir():
+    app.mount("/logos", StaticFiles(directory=str(PUBLIC_DIR / "logos")), name="logos")
+if (PUBLIC_DIR / "css").is_dir():
+    app.mount("/css", StaticFiles(directory=str(PUBLIC_DIR / "css")), name="css")
+if (PUBLIC_DIR / "js").is_dir():
+    app.mount("/js", StaticFiles(directory=str(PUBLIC_DIR / "js")), name="js")
+
 if STATIC_DIR.is_dir():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
-elif (BASE_DIR / "public" / "static").is_dir():
-    app.mount("/static", StaticFiles(directory=str(BASE_DIR / "public" / "static")), name="static")
+elif (PUBLIC_DIR / "static").is_dir():
+    app.mount("/static", StaticFiles(directory=str(PUBLIC_DIR / "static")), name="static")
+
+
+def _public_file(name: str) -> FileResponse:
+    path = PUBLIC_DIR / name
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Not found")
+    return FileResponse(path)
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon_ico() -> FileResponse:
+    return _public_file("favicon.ico")
+
+
+@app.get("/favicon.svg", include_in_schema=False)
+async def favicon_svg() -> FileResponse:
+    return _public_file("favicon.svg")
+
+
+@app.get("/favicon-16.png", include_in_schema=False)
+async def favicon_16() -> FileResponse:
+    return _public_file("favicon-16.png")
+
+
+@app.get("/favicon-32.png", include_in_schema=False)
+async def favicon_32() -> FileResponse:
+    return _public_file("favicon-32.png")
+
+
+@app.get("/apple-touch-icon-180.png", include_in_schema=False)
+async def apple_touch() -> FileResponse:
+    return _public_file("apple-touch-icon-180.png")
+
+
+@app.get("/icon-192.png", include_in_schema=False)
+async def icon_192() -> FileResponse:
+    return _public_file("icon-192.png")
+
+
+@app.get("/icon-512.png", include_in_schema=False)
+async def icon_512() -> FileResponse:
+    return _public_file("icon-512.png")
+
+
+@app.get("/site.webmanifest", include_in_schema=False)
+async def webmanifest() -> FileResponse:
+    return _public_file("site.webmanifest")
 
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 

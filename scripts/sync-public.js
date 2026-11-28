@@ -39,5 +39,24 @@ copyFile(path.join(root, 'static', 'tailwind.css'), path.join(templateStatic, 't
 copyFile(path.join(root, 'static', 'styless.css'), path.join(templateStatic, 'styless.css'));
 copyFile(path.join(root, 'static', 'styless.css'), path.join(templateStatic, 'styles.css'));
 
+function copyDirSync(src, dest) {
+    fs.mkdirSync(dest, { recursive: true });
+    for (const name of fs.readdirSync(src)) {
+        const from = path.join(src, name);
+        const to = path.join(dest, name);
+        if (fs.statSync(from).isDirectory()) copyDirSync(from, to);
+        else copyFile(from, to);
+    }
+}
+
+// Logos: el origen es src/logos (no se sirve solo). Vercel y FastAPI los sirven desde public/logos → /logos/...
+const logosSrc = path.join(root, 'src', 'logos');
+const logosDest = path.join(root, 'public', 'logos');
+if (fs.existsSync(logosSrc)) {
+    copyDirSync(logosSrc, logosDest);
+} else {
+    console.warn('No encontrado: src/logos');
+}
+
 console.log('Sincronización de recursos completada para Vercel, Render y local.');
 
