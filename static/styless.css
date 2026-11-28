@@ -264,6 +264,26 @@ p { text-wrap: pretty; }
     border-color: rgba(16, 185, 129, .5);
     background: linear-gradient(180deg, #ecfdf5 0%, #f8fffb 100%);
 }
+html.dark .dropzone {
+    border-color: #44403c;
+    background: #1c1917;
+    box-shadow: none;
+}
+html.dark .dropzone:hover {
+    border-color: #ff5c35;
+    background: #292524;
+    box-shadow: none;
+}
+html.dark .dropzone.is-over {
+    border-color: #ff5c35;
+    background: rgba(255, 92, 53, .12);
+}
+html.dark .dropzone.has-file {
+    border-color: rgba(16, 185, 129, .45);
+    background: rgba(16, 185, 129, .1);
+}
+html.dark .bg-white\/90,
+html.dark .bg-white\/95 { background-color: #292524; }
 
 .field {
     border-radius: .9rem;
