@@ -36,7 +36,7 @@
     <!-- Rutas relativas: funcionan tanto en el servidor (http://.../) como al
          abrir el archivo directamente desde disco (file://), sin depender de
          la raíz del dominio. -->
-    <link rel="stylesheet" href="static/styless.css">
+    <link rel="stylesheet" href="static/styless.css?v=20261128c">
     <link rel="stylesheet" href="static/tailwind.css">
     <link rel="stylesheet" href="/css/botmeter-marca.css">
 </head>
@@ -1365,7 +1365,7 @@
     function htmlCentro(video) {
         return '<button type="button" data-id="' + escapeHtml(video.id) + '" class="carrusel-centro relative block w-full overflow-hidden border border-stone-200 bg-white text-left">'
             + '<span class="relative block aspect-video bg-stone-900">' + htmlThumb(video.id) + '</span>'
-            + '<span class="flex flex-wrap items-center gap-3 p-3"><span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold text-stone-900">' + escapeHtml(video.titulo) + '</span>'
+            + '<span class="flex flex-wrap items-center gap-3 p-4"><span class="min-w-0 flex-1"><span class="block truncate text-base font-bold text-stone-900">' + escapeHtml(video.titulo) + '</span>'
             + '<span class="block truncate text-sm text-stone-500">' + escapeHtml(video.canal || '') + ' · ' + escapeHtml(haceCuanto(video.payload && video.payload.generated_at)) + '</span></span>'
             + '<span class="rounded bg-stone-100 px-3 py-2 text-center"><span class="block text-[11px] uppercase text-stone-500">Bots</span><span class="block text-xl font-extrabold tabular-nums text-stone-900">' + Number(video.bots || 0).toFixed(0) + '%</span></span>'
             + '<span class="rounded bg-stone-100 px-3 py-2 text-center"><span class="block text-[11px] uppercase text-stone-500">Comentarios</span><span class="block text-xl font-extrabold tabular-nums text-stone-900">' + formatNumber(video.comentarios || 0) + '</span></span>'
@@ -1374,7 +1374,8 @@
 
     function htmlLado(video, lado) {
         const paso = lado === 'izquierda' ? -1 : 1;
-        return '<button type="button" class="carrusel-lado hidden md:block" data-lado="' + lado + '" data-paso="' + paso + '" tabindex="-1" aria-hidden="true">'
+        const x = lado === 'izquierda' ? -62 : 62;
+        return '<button type="button" class="carrusel-lado hidden md:block" data-lado="' + lado + '" data-paso="' + paso + '" tabindex="-1" aria-hidden="true" style="transform:translate(-50%,-50%) translateX(' + x + '%) scale(.86);opacity:.45">'
             + htmlThumb(video.id) + '</button>';
     }
 
@@ -1399,7 +1400,7 @@
         const viejo = pista && pista.querySelector('.carrusel-centro');
         if (!viejo || carruselAnimando) {
             carruselAnimando = false;
-            root.innerHTML = '<div class="carrusel-escena"><div class="carrusel-lados">' + lados + '</div><div class="carrusel-pista">' + htmlCentro(vista.actual) + '</div></div>' + flechas;
+            root.innerHTML = '<div class="carrusel-escena"><div class="carrusel-lados">' + lados + '</div><div class="carrusel-pista relative z-10 mx-auto w-full max-w-3xl md:w-[62%]">' + htmlCentro(vista.actual) + '</div></div>' + flechas;
             afinarThumbs(root);
             return;
         }
@@ -1413,6 +1414,10 @@
         caja.innerHTML = htmlCentro(vista.actual);
         const nuevo = caja.firstElementChild;
         nuevo.classList.add('entra');
+        nuevo.style.position = 'absolute';
+        nuevo.style.inset = '0';
+        nuevo.style.width = '100%';
+        nuevo.style.height = '100%';
         nuevo.style.pointerEvents = 'none';
         viejo.style.pointerEvents = 'none';
         pista.appendChild(nuevo);
@@ -1423,11 +1428,11 @@
             cajaLados.innerHTML = lados;
             afinarThumbs(cajaLados);
             cajaLados.querySelectorAll('.carrusel-lado').forEach((el) => {
-                const x = el.dataset.lado === 'izquierda' ? '-128%' : '128%';
-                const desde = direccion > 0 ? '190%' : '-190%';
+                const x = el.dataset.lado === 'izquierda' ? '-62%' : '62%';
+                const desde = direccion > 0 ? '110%' : '-110%';
                 el.animate([
-                    { opacity: 0, transform: 'translate(-50%, -50%) translateX(' + desde + ')' },
-                    { opacity: 1, transform: 'translate(-50%, -50%) translateX(' + x + ')' }
+                    { opacity: 0, transform: 'translate(-50%, -50%) translateX(' + desde + ') scale(.86)' },
+                    { opacity: .45, transform: 'translate(-50%, -50%) translateX(' + x + ') scale(.86)' }
                 ], { duration: ms, easing: ease, fill: 'forwards' });
             });
         }
@@ -1444,6 +1449,10 @@
         Promise.all([sale.finished, entra.finished]).then(() => {
             viejo.remove();
             nuevo.classList.remove('entra');
+            nuevo.style.position = '';
+            nuevo.style.inset = '';
+            nuevo.style.width = '';
+            nuevo.style.height = '';
             nuevo.style.pointerEvents = '';
             nuevo.getAnimations().forEach((a) => a.cancel());
             if (cajaLados) cajaLados.querySelectorAll('.carrusel-lado').forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
