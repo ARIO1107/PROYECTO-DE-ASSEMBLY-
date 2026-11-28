@@ -595,12 +595,12 @@
             </summary>
             <div class="mt-5 space-y-6 pt-4 border-t border-stone-200/80">
                 <div>
-                    <div class="flex items-baseline justify-between">
+                    <div class="flex items-baseline justify-between gap-3">
                         <p class="text-[10px] uppercase tracking-widest text-stone-500">Histograma estadístico de scores</p>
-                        <p class="text-[10px] text-stone-400">10 rangos de 10 puntos (0-100)</p>
+                        <p class="shrink-0 text-[10px] text-stone-400">10 rangos de 10 puntos (0-100)</p>
                     </div>
-                    <div id="histogram" class="mt-3 flex h-32 items-end gap-1.5"></div>
-                    <div class="mt-2 flex justify-between text-[10px] text-stone-400">
+                    <div id="histogram" class="mt-3 flex h-40 items-stretch gap-1.5"></div>
+                    <div class="mt-1.5 flex justify-between text-[10px] text-stone-400">
                         <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span>
                     </div>
                 </div>
@@ -609,7 +609,7 @@
                         <p class="text-[10px] uppercase tracking-widest text-stone-500">Desglose de las 9 heurísticas ponderadas</p>
                         <p class="text-[10px] text-stone-400">Pesos ponderados del motor heurístico</p>
                     </div>
-                    <div id="signals-list" class="mt-3 grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2 lg:grid-cols-3"></div>
+                    <div id="signals-list" class="signals-grid mt-4"></div>
                 </div>
             </div>
         </details>
@@ -2447,19 +2447,24 @@
         const max = Math.max.apply(null, bins.concat([1]));
 
         $('histogram').innerHTML = bins.map((n, i) => {
-            const height = (n / max) * 100;
+            const height = n ? Math.max((n / max) * 100, 2) : 0;
             const color = i <= 2 ? RISK_HEX.low : i <= 4 ? RISK_HEX.medium : i <= 6 ? RISK_HEX.high : RISK_HEX.critical;
+            const label = 'Scores ' + (i * 10) + '-' + (i * 10 + 9) + ': ' + n + ' comentarios';
             return `
-                <div class="group relative flex h-full flex-1 flex-col justify-end" title="Scores ${i * 10}-${i * 10 + 9}: ${n} comentarios">
-                    <div class="hist-bar w-full rounded-t-md"
-                         style="height:${height}%;background-image:linear-gradient(180deg,${color},${color}55)"></div>
-                    <span class="absolute -top-6 left-1/2 hidden -translate-x-1/2 text-[10px] font-semibold bg-white border border-stone-200 px-1.5 py-0.5 rounded shadow-xs text-stone-700 group-hover:block">${n}</span>
+                <div class="flex h-full min-w-0 flex-1 flex-col" aria-label="${label}">
+                    <span class="flex h-5 shrink-0 items-end justify-center text-[10px] font-semibold tabular-nums leading-none text-stone-500">${n}</span>
+                    <div class="flex min-h-0 flex-1 items-end">
+                        <div class="hist-bar w-full rounded-t-md"
+                             style="height:0;background-image:linear-gradient(180deg,${color},${color}55)"
+                             data-h="${height}"></div>
+                    </div>
                 </div>`;
         }).join('');
 
         requestAnimationFrame(() => {
             document.querySelectorAll('#histogram .hist-bar').forEach((el, i) => {
                 el.style.transition = 'height .9s cubic-bezier(.16,1,.3,1) ' + (i * 55) + 'ms';
+                el.style.height = el.dataset.h + '%';
             });
         });
     }
@@ -2577,20 +2582,18 @@
             return;
         }
         const max = signals[0].average_contribution || 1;
-        list.innerHTML = signals.map((signal, i) => {
+        list.innerHTML = signals.map((signal) => {
             const width = (signal.average_contribution / max) * 100;
             const gradient = SIGNAL_GRADIENT[signal.key] || 'linear-gradient(90deg,#ff5c35,#ff7a4d)';
             return `
-                <div class="anim-up" style="animation-delay:${i * 70}ms">
-                    <div class="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
-                        <span class="text-sm font-medium text-stone-800">${escapeHtml(signal.label)}</span>
-                        <span class="font-mono text-[10px] text-stone-500">${signal.average_contribution} pts · peso ${signal.weight} · ${signal.flagged} afectados</span>
-                    </div>
-                    <div class="track bg-stone-200/80">
+                <article class="signal-card">
+                    <h3 class="text-sm font-medium leading-5 text-stone-800">${escapeHtml(signal.label)}</h3>
+                    <p class="font-mono text-[10px] leading-4 text-stone-500">${signal.average_contribution} pts · peso ${signal.weight} · ${signal.flagged} afectados</p>
+                    <div class="track w-full self-center bg-stone-200/80">
                         <div class="fill fill-stripe" style="background-image:${gradient}" data-width="${width}"></div>
                     </div>
-                    <p class="mt-1.5 text-[11px] leading-relaxed text-stone-500">${escapeHtml(signal.description)}</p>
-                </div>`;
+                    <p class="text-[11px] leading-relaxed text-stone-500">${escapeHtml(signal.description)}</p>
+                </article>`;
         }).join('');
 
         requestAnimationFrame(() => {

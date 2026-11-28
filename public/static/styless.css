@@ -158,6 +158,36 @@ p { text-wrap: pretty; }
 
 /* --- Barras de progreso animadas --- */
 .track { height: .5rem; border-radius: 999px; background: rgba(0, 0, 0, .06); overflow: hidden; }
+
+/* Las 9 heurísticas comparten fila: título, cifra, barra y texto quedan a la misma altura. */
+.signals-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem 1.5rem;
+}
+@media (min-width: 768px) {
+    .signals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+    .signals-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.signal-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    min-width: 0;
+}
+@supports (grid-template-rows: subgrid) {
+    .signal-card {
+        display: grid;
+        grid-template-rows: subgrid;
+        grid-row: span 4;
+        align-items: start;
+        row-gap: 0.35rem;
+    }
+}
 .fill {
     height: 100%; width: 0; border-radius: 999px;
     transition: width 1.05s var(--ease);
