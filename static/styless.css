@@ -307,6 +307,19 @@ html.dark .bg-white\/95 { background-color: #292524; }
     align-items: flex-end;
     gap: .75rem;
 }
+/* La columna de comentarios mide 380px. La mascota no puede taparla. */
+@media (min-width: 1280px) {
+    body:has(#results:not(.hidden)) #ai-widget {
+        right: calc(380px + 1.25rem);
+    }
+}
+#comments-list {
+    scroll-padding-bottom: 8rem;
+}
+@media (max-width: 1279px) {
+    #comments-list { padding-bottom: 11rem; }
+    #view-welcome { padding-bottom: 12rem; }
+}
 body:has(#sim-banner:not(.hidden)) #ai-widget {
     bottom: 8.5rem;
 }
@@ -319,6 +332,15 @@ body:has(#sim-banner:not(.hidden)) #ai-widget {
 #ai-panel.hidden { display: none; }
 #ai-panel {
     max-width: calc(100vw - 2.5rem);
+}
+#ai-panel:not(.hidden) {
+    display: flex;
+    flex-direction: column;
+    max-height: min(34rem, calc(100dvh - 7.5rem));
+}
+#ai-messages {
+    flex: 1 1 auto;
+    min-height: 7.5rem;
 }
 .ai-msg {
     max-width: 88%;
