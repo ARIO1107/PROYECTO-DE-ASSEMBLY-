@@ -36,8 +36,8 @@
     <!-- Rutas relativas: funcionan tanto en el servidor (http://.../) como al
          abrir el archivo directamente desde disco (file://), sin depender de
          la raíz del dominio. -->
-    <link rel="stylesheet" href="/static/styless.css?v=20261128g">
-    <link rel="stylesheet" href="/static/tailwind.css?v=20261128g">
+    <link rel="stylesheet" href="/static/styless.css?v=20261128j">
+    <link rel="stylesheet" href="/static/tailwind.css?v=20261128j">
     <link rel="stylesheet" href="/css/botmeter-marca.css">
 </head>
 
@@ -177,23 +177,40 @@
     <!-- ---------------- VISTA 1 · EXPLORAR ---------------- -->
     <div id="view-welcome">
         <div class="mx-auto max-w-[1600px] px-4 pb-12 sm:px-6 lg:px-8">
-            <div id="explore-empty" class="explorar-entrada flex min-h-[70vh] flex-col items-center justify-center gap-4 px-6 py-16 text-center">
-                <div id="mascot-welcome-wrap" class="bm-mascota-wrap mx-auto">
-                    <img id="mascot-welcome" class="bm-mascota" width="160" height="160" alt="BotMeter te saluda" decoding="async">
-                </div>
-                <h1 class="font-display text-2xl font-bold text-stone-900">Analiza tu primer video</h1>
-                <p class="max-w-md text-sm leading-relaxed text-stone-500">Pega el enlace de un video público. El análisis queda en este navegador para compararlo con el siguiente.</p>
-                <button type="button" id="empty-analizar" class="inline-flex h-11 items-center gap-2 rounded-md bg-brand-500 px-4 text-sm font-semibold text-white hover:bg-brand-600">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                    Analizar video
-                </button>
-                <div class="flex flex-wrap items-center justify-center gap-4 text-sm">
-                    <button type="button" data-nav="others" class="nav-link font-semibold text-brand-700 hover:underline">Otras redes (CSV)</button>
-                    <button type="button" id="demo-btn" class="inline-flex h-11 items-center gap-2 font-semibold text-stone-600">
-                        <span id="demo-btn-dot" class="h-1.5 w-1.5 rounded-full bg-brand-500"></span>
-                        <span id="demo-btn-label">Demo en directo</span>
+            <div id="explore-empty" class="explorar-entrada grid items-center gap-6 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,28rem)_minmax(0,1fr)] lg:py-16">
+                <aside class="rounded-md border border-stone-200 bg-white p-4 text-left">
+                    <p class="text-[11px] font-semibold uppercase tracking-widest text-stone-500">El proyecto</p>
+                    <h2 class="mt-1 font-display text-lg font-bold text-stone-900">Qué mide BotMeter</h2>
+                    <p class="mt-2 text-sm leading-relaxed text-stone-600">Estima cuántos comentarios parecen escritos por bots. No identifica personas: el resultado es una orientación para moderar.</p>
+                    <p class="mt-3 text-sm leading-relaxed text-stone-600">El mismo motor vale para un enlace de YouTube, un CSV o JSON de otra red, y la demo en directo.</p>
+                </aside>
+                <div class="flex flex-col items-center gap-4 px-2 text-center">
+                    <div id="mascot-welcome-wrap" class="bm-mascota-wrap mx-auto">
+                        <img id="mascot-welcome" class="bm-mascota" width="160" height="160" alt="BotMeter te saluda" decoding="async">
+                    </div>
+                    <h1 class="font-display text-2xl font-bold text-stone-900">Analiza tu primer video</h1>
+                    <p class="text-sm leading-relaxed text-stone-500">Pega el enlace de un video público. El análisis queda en este navegador para compararlo con el siguiente.</p>
+                    <button type="button" id="empty-analizar" class="inline-flex h-11 items-center gap-2 rounded-md bg-brand-500 px-4 text-sm font-semibold text-white hover:bg-brand-600">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                        Analizar video
                     </button>
+                    <div class="flex flex-wrap items-center justify-center gap-4 text-sm">
+                        <button type="button" data-nav="others" class="nav-link font-semibold text-brand-700 hover:underline">Otras redes (CSV)</button>
+                        <button type="button" id="demo-btn" class="inline-flex h-11 items-center gap-2 font-semibold text-stone-600">
+                            <span id="demo-btn-dot" class="h-1.5 w-1.5 rounded-full bg-brand-500"></span>
+                            <span id="demo-btn-label">Demo en directo</span>
+                        </button>
+                    </div>
                 </div>
+                <aside class="rounded-md border border-stone-200 bg-white p-4 text-left">
+                    <p class="text-[11px] font-semibold uppercase tracking-widest text-stone-500">Cómo decide</p>
+                    <h2 class="mt-1 font-display text-lg font-bold text-stone-900">9 pistas, un score</h2>
+                    <ul class="mt-2 space-y-2 text-sm leading-relaxed text-stone-600">
+                        <li>Mira el texto, los enlaces, las ráfagas y si el comentario se repite.</li>
+                        <li>Cada comentario recibe un score de 0 a 100.</li>
+                        <li>Desde 30 es dudoso. Desde 60 entra como bot en el filtro.</li>
+                    </ul>
+                </aside>
             </div>
             <div id="explore-filled" class="hidden">
                 <section id="explore-carousel" class="relative pt-6" aria-roledescription="carrusel" aria-label="Videos destacados"></section>
@@ -417,12 +434,34 @@
         <div class="min-w-0 flex-1">
 
         <article id="detail-hero" class="overflow-hidden bg-white">
-            <div class="relative aspect-video w-full bg-black">
+            <div id="detail-stage" class="relative aspect-video w-full bg-black">
                 <img id="detail-thumb" alt="" class="absolute inset-0 hidden h-full w-full object-cover">
                 <p id="detail-fallback" class="absolute inset-0 hidden place-items-center px-6 text-center text-sm text-stone-400">Este análisis no tiene un video de YouTube para reproducir.</p>
                 <iframe id="detail-player" class="absolute inset-0 hidden h-full w-full" title="Video de YouTube"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                         referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            <div id="detail-modwall" class="hidden border-b border-stone-200 bg-white px-4 py-5 sm:px-6">
+                <p class="font-display text-sm font-bold text-stone-900">Muro de moderación</p>
+                <p id="detail-modwall-note" class="mt-0.5 text-xs text-stone-500">No hay un video para reproducir. El resultado está en los comentarios.</p>
+                <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <div class="rounded-xl border border-stone-200 bg-stone-100 p-4">
+                        <p class="text-[10px] uppercase tracking-wider text-stone-500">Recibidos</p>
+                        <p id="detail-wall-total" class="mt-1 text-2xl font-bold tabular-nums text-stone-900 font-display">0</p>
+                    </div>
+                    <div class="rounded-xl border border-stone-200 bg-stone-100 p-4">
+                        <p class="text-[10px] uppercase tracking-wider text-stone-500">Sospechosos</p>
+                        <p id="detail-wall-bots" class="mt-1 text-2xl font-bold tabular-nums text-amber-700 font-display">0</p>
+                    </div>
+                    <div class="rounded-xl border border-stone-200 bg-stone-100 p-4">
+                        <p class="text-[10px] uppercase tracking-wider text-stone-500">Score medio</p>
+                        <p id="detail-wall-avg" class="mt-1 text-2xl font-bold tabular-nums text-stone-900 font-display">0</p>
+                    </div>
+                    <div class="rounded-xl border border-stone-200 bg-stone-100 p-4">
+                        <p class="text-[10px] uppercase tracking-wider text-stone-500">Veredictos altos</p>
+                        <p id="detail-wall-high" class="mt-1 text-2xl font-bold tabular-nums text-rose-700 font-display">0</p>
+                    </div>
+                </div>
             </div>
             <div class="flex flex-wrap items-center gap-3 border-b border-stone-200 px-4 py-4 sm:px-6">
                 <div class="min-w-0 flex-1">
@@ -784,7 +823,7 @@
             </div>
         </header>
 
-        <div id="ai-messages" class="flex max-h-[22rem] min-h-[7.5rem] flex-col gap-2.5 overflow-y-auto px-4 py-4" aria-live="polite" role="log"></div>
+        <div id="ai-messages" class="flex min-h-[7.5rem] flex-col gap-2.5 overflow-y-auto px-4 py-4" aria-live="polite" role="log"></div>
 
         <div id="ai-suggestions" class="flex flex-wrap gap-2 px-4 pb-1">
             <button type="button" class="ai-chip active:scale-[.97]" data-q="¿Qué significa el porcentaje de bots?">% de bots</button>
@@ -2496,7 +2535,9 @@
 
     function renderKpis(metrics, averages) {
         const total = metrics.total_comments_analyzed || 0;
-        const suspectedCount = Math.round(total * (metrics.bot_percentage || 0) / 100);
+        const suspectedCount = metrics.suspected_bot_comments != null
+            ? Number(metrics.suspected_bot_comments)
+            : 0;
 
         const cards = [
             {
@@ -2512,7 +2553,7 @@
                 value: metrics.bot_percentage,
                 dec: 1,
                 suffix: '%',
-                hint: plural(suspectedCount, 'comentario sospechoso', 'comentarios sospechosos'),
+                hint: plural(suspectedCount, 'comentario con score de 30 o más', 'comentarios con score de 30 o más'),
                 tone: metrics.bot_percentage >= 40 ? 'text-rose-600' : (metrics.bot_percentage >= 25 ? 'text-amber-600' : 'text-emerald-600'),
                 desc: 'Nivel global de sospecha'
             },
@@ -2604,17 +2645,48 @@
         if (thumb) thumb.classList.add('hidden');
     }
 
+    function paintDetailWall(data) {
+        const metrics = data.metrics || {};
+        const dist = data.distribution || {};
+        const total = metrics.total_comments_analyzed || 0;
+        const sospechosos = metrics.suspected_bot_comments != null
+            ? Number(metrics.suspected_bot_comments)
+            : (Number(dist.high) || 0) + (Number(dist.medium) || 0);
+        const altos = Number(dist.high) || 0;
+        const medio = metrics.mean_bot_score != null ? metrics.mean_bot_score : (metrics.bot_percentage || 0);
+        setText('detail-wall-total', formatNumber(total));
+        setText('detail-wall-bots', formatNumber(sospechosos));
+        setText('detail-wall-avg', String(medio));
+        setText('detail-wall-high', formatNumber(altos));
+        const note = $('detail-modwall-note');
+        const source = data.source || {};
+        if (note) {
+            note.textContent = source.is_demo
+                ? 'La demo no tiene video. Estos son los comentarios que acaba de procesar.'
+                : source.is_upload
+                    ? 'El archivo no trae un video. El muro resume lo que había en el CSV o JSON.'
+                    : 'No hay un video de YouTube para reproducir. El resultado está en los comentarios.';
+        }
+    }
+
     function renderSource(data) {
         const s = data.source || {};
         const thumb = $('detail-thumb');
         const link = $('detail-yt');
-        const canPlay = s.video_id && !s.is_upload && !s.is_demo;
+        const stage = $('detail-stage');
+        const modwall = $('detail-modwall');
+        const canPlay = Boolean(s.video_id) && !s.is_upload && !s.is_demo;
         const fallback = $('detail-fallback');
         if (fallback) {
-            fallback.classList.toggle('hidden', canPlay);
-            fallback.classList.toggle('grid', !canPlay);
+            fallback.classList.add('hidden');
+            fallback.classList.remove('grid');
         }
-        if (!canPlay) stopDetailPlayer();
+        if (stage) stage.classList.toggle('hidden', !canPlay);
+        if (modwall) modwall.classList.toggle('hidden', canPlay);
+        if (!canPlay) {
+            stopDetailPlayer();
+            paintDetailWall(data);
+        }
         if (thumb && !canPlay) {
             thumb.classList.add('hidden');
             thumb.removeAttribute('src');
@@ -2642,7 +2714,7 @@
         setText('results-source-summary', title + ' · ' + plural(data.metrics.total_comments_analyzed || 0, 'comentario', 'comentarios'));
         if (canPlay) showDetailPlayer(s.video_id, title);
         if (link) {
-            if (s.video_id && !s.is_upload) {
+            if (canPlay) {
                 link.href = s.url || ('https://www.youtube.com/watch?v=' + s.video_id);
                 link.classList.remove('hidden');
             } else {
@@ -2750,16 +2822,27 @@
     }
 
     function paintComments() {
+        const counts = refreshFilterCounts();
         let rows = currentComments;
-        if (commentFilter === 'bots') rows = rows.filter((c) => (c.bot_score || 0) >= 60);
-        else if (commentFilter === 'sosp') rows = rows.filter((c) => (c.bot_score || 0) >= 30 && (c.bot_score || 0) < 60);
-        else if (commentFilter === 'reales') rows = rows.filter((c) => (c.bot_score || 0) < 30);
+        if (commentFilter === 'bots') rows = rows.filter((c) => commentBucket(c) === 'bots');
+        else if (commentFilter === 'sosp') rows = rows.filter((c) => commentBucket(c) === 'sosp');
+        else if (commentFilter === 'reales') rows = rows.filter((c) => commentBucket(c) === 'reales');
         const subset = showingAll ? rows : rows.slice(0, 12);
         const list = $('comments-list');
         if (!list) return;
 
         if (!subset.length) {
-            list.innerHTML = '<div class="p-6 text-center text-xs text-stone-500">No hay comentarios para mostrar.</div>';
+            let msg = 'No hay comentarios para mostrar.';
+            if (commentFilter === 'bots') {
+                msg = counts.sosp
+                    ? 'Ningún comentario llega a 60. Hay ' + counts.sosp + ' dudosos en Sospechosos.'
+                    : 'Ningún comentario llega a sospecha alta (60 o más).';
+            } else if (commentFilter === 'sosp') {
+                msg = counts.bots
+                    ? 'No hay dudosos entre 30 y 59. Los bots están en la pestaña Bots.'
+                    : 'Ningún comentario queda entre 30 y 59.';
+            }
+            list.innerHTML = '<div class="p-6 text-center text-xs leading-relaxed text-stone-500">' + msg + '</div>';
             return;
         }
 
@@ -2771,17 +2854,41 @@
 
         const scoreLabel = (score) => score >= 60 ? 'Sospecha Alta' : score >= 30 ? 'Sospecha Media' : 'Sospecha Baja';
 
-        list.innerHTML = subset.map((comment) => `
-            <article class="px-3 py-2.5 text-[13px] leading-5 hover:bg-stone-50 ${comment.bot_score >= 60 ? 'border-l-2 border-rose-500 bg-rose-50/40' : ''}">
+        list.innerHTML = subset.map((comment) => {
+            const score = Number(comment.bot_score) || 0;
+            const reasons = (comment.reasons || []).map((r) =>
+                '<li class="break-words text-[11px] leading-4 text-stone-500">' + escapeHtml(r) + '</li>'
+            ).join('');
+            return `
+            <article class="relative px-3 py-2.5 text-[13px] leading-5 hover:bg-stone-50 ${score >= 60 ? 'border-l-2 border-rose-500 bg-rose-50/40' : ''}">
                 <div class="flex items-center gap-2">
-                    <span class="inline-flex h-5 shrink-0 items-center rounded px-1.5 text-[11px] font-bold tabular-nums ${scoreColor(comment.bot_score)}" title="${scoreLabel(comment.bot_score)}">${comment.bot_score}%</span>
+                    <span class="inline-flex h-5 shrink-0 items-center rounded px-1.5 text-[11px] font-bold tabular-nums ${scoreColor(score)}" title="${scoreLabel(score)}">${score}%</span>
                     <span data-nick="${escapeHtml(comment.author || '')}" class="min-w-0 truncate font-bold" style="color:${nickColor(comment.author)}">@${escapeHtml(comment.author)}</span>
                     ${comment.is_reply ? '<span class="shrink-0 rounded bg-stone-100 px-1 text-[10px] font-semibold text-stone-600">Respuesta</span>' : ''}
                     <span class="ml-auto shrink-0 text-[11px] text-stone-400">${comment.published_at ? formatDate(comment.published_at) : ''}</span>
                 </div>
                 <p class="mt-1 break-words text-stone-800">${escapeHtml(comment.text_preview)}</p>
-                ${(comment.reasons || []).length ? `<div class="mt-1.5 flex flex-wrap gap-1">${(comment.reasons || []).map(r => `<span class="inline-flex h-6 items-center rounded-full bg-stone-100 px-2 text-xs font-semibold text-stone-700">${escapeHtml(r)}</span>`).join('')}</div>` : ''}
-            </article>`).join('');
+                ${reasons ? '<ul class="mt-1.5 space-y-0.5">' + reasons + '</ul>' : ''}
+            </article>`;
+        }).join('');
+    }
+
+    function commentBucket(comment) {
+        const score = Number(comment && comment.bot_score) || 0;
+        if (score >= 60) return 'bots';
+        if (score >= 30) return 'sosp';
+        return 'reales';
+    }
+
+    function refreshFilterCounts() {
+        const counts = { all: currentComments.length, bots: 0, sosp: 0, reales: 0 };
+        currentComments.forEach((comment) => { counts[commentBucket(comment)] += 1; });
+        const labels = { all: 'Todos', bots: 'Bots', sosp: 'Sosp.', reales: 'Reales' };
+        document.querySelectorAll('#comment-filters [data-filter]').forEach((el) => {
+            const key = el.dataset.filter;
+            el.textContent = labels[key] + ' (' + (counts[key] || 0) + ')';
+        });
+        return counts;
     }
 
     $('toggle-all').addEventListener('click', () => {
@@ -2822,6 +2929,7 @@
 
         $('error-box').classList.add('hidden');
         wall.innerHTML = '';
+        wall.classList.remove('hidden');
         panel.classList.remove('hidden');
         panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -2872,6 +2980,11 @@
             render(data);
             setText('demo-status', 'Ataque completado · riesgo ' + data.risk.label
                 + ' · ' + data.metrics.bot_percentage + '% de bots');
+            if (wall) {
+                wall.innerHTML = '';
+                wall.classList.add('hidden');
+            }
+            panel.classList.add('hidden');
             stopDemo(true);
         });
 
@@ -3044,7 +3157,22 @@
 
     function scrollAiMessages() {
         const box = $('ai-messages');
-        if (box) box.scrollTop = box.scrollHeight;
+        if (!box) return;
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function lastAiSpeechText() {
+        const box = $('ai-messages');
+        if (!box) return BOTI_GREETING;
+        const msgs = box.querySelectorAll('.ai-msg-robot');
+        for (let i = msgs.length - 1; i >= 0; i--) {
+            if (msgs[i].querySelector('.ai-dots')) continue;
+            const full = (msgs[i].dataset.full || '').trim();
+            if (full) return full;
+            const text = (msgs[i].textContent || '').replace(/\s+/g, ' ').trim();
+            if (text) return text;
+        }
+        return BOTI_GREETING;
     }
 
     function addAiMessage(role, text, extraClass) {
@@ -3055,6 +3183,7 @@
             + (role === 'user' ? 'ai-msg-user' : 'ai-msg-robot')
             + (extraClass ? ' ' + extraClass : '');
         el.textContent = text || '';
+        if (role !== 'user' && text) el.dataset.full = text;
         box.appendChild(el);
         scrollAiMessages();
         return el;
@@ -3075,6 +3204,8 @@
     } catch (e) { aiVoiceEnabled = true; }
     let aiPreferredVoice = null;
     let aiAudioPlayer = null;
+    let aiSpeechKeepalive = null;
+    let ttsQueue = [];
 
     // Voces femeninas y naturales conocidas en español
     const AI_FEMALE_VOICE_HINTS = [
@@ -3132,16 +3263,57 @@
     }
 
     function stopAiSpeech() {
+        ttsQueue = [];
+        if (aiSpeechKeepalive) {
+            clearInterval(aiSpeechKeepalive);
+            aiSpeechKeepalive = null;
+        }
         if ('speechSynthesis' in window) {
             try { window.speechSynthesis.cancel(); } catch (e) { /* sin soporte */ }
         }
         if (aiAudioPlayer) {
             try {
+                aiAudioPlayer.onended = null;
                 aiAudioPlayer.pause();
                 aiAudioPlayer.currentTime = 0;
             } catch (e) {}
             aiAudioPlayer = null;
         }
+    }
+
+    /** Trocea el texto para que la voz no se corte antes del final. */
+    function speechChunks(text) {
+        const clean = cleanTextForSpeech(text);
+        if (!clean) return [];
+        const parts = [];
+        let rest = clean;
+        while (rest.length > 180) {
+            let cut = rest.lastIndexOf('. ', 180);
+            if (cut < 40) cut = rest.lastIndexOf(' ', 180);
+            if (cut < 40) cut = 180;
+            parts.push(rest.slice(0, cut + 1).trim());
+            rest = rest.slice(cut + 1).trim();
+        }
+        if (rest) parts.push(rest);
+        return parts;
+    }
+
+    function playNextTts() {
+        if (!aiVoiceEnabled || !ttsQueue.length) return;
+        const part = ttsQueue.shift();
+        try {
+            aiAudioPlayer = new Audio('/api/tts?text=' + encodeURIComponent(part));
+            aiAudioPlayer.volume = 1.0;
+            let followed = false;
+            const follow = () => {
+                if (followed) return;
+                followed = true;
+                playNextTts();
+            };
+            aiAudioPlayer.onended = follow;
+            aiAudioPlayer.onerror = follow;
+            aiAudioPlayer.play().catch(follow);
+        } catch (e) { playNextTts(); }
     }
 
     /**
@@ -3163,8 +3335,8 @@
      */
     function speakAi(text) {
         if (!aiVoiceEnabled || !text) return;
-        const spoken = cleanTextForSpeech(text);
-        if (!spoken) return;
+        const parts = speechChunks(text);
+        if (!parts.length) return;
 
         stopAiSpeech();
 
@@ -3173,13 +3345,27 @@
             if (!aiPreferredVoice) aiPreferredVoice = pickAiVoice();
             if (aiPreferredVoice && /^es([-_]|$)/i.test(aiPreferredVoice.lang || '')) {
                 try {
-                    const u = new SpeechSynthesisUtterance(spoken);
-                    u.voice = aiPreferredVoice;
-                    u.lang = aiPreferredVoice.lang;
-                    u.rate = 0.98;   // ritmo pausado y natural
-                    u.pitch = 1.10;  // tono cálido, amigable
-                    u.volume = 1.0;
-                    window.speechSynthesis.speak(u);
+                    parts.forEach((part) => {
+                        const u = new SpeechSynthesisUtterance(part);
+                        u.voice = aiPreferredVoice;
+                        u.lang = aiPreferredVoice.lang;
+                        u.rate = 0.98;
+                        u.pitch = 1.10;
+                        u.volume = 1.0;
+                        window.speechSynthesis.speak(u);
+                    });
+                    if (aiSpeechKeepalive) clearInterval(aiSpeechKeepalive);
+                    aiSpeechKeepalive = setInterval(() => {
+                        if (!window.speechSynthesis || !window.speechSynthesis.speaking) {
+                            clearInterval(aiSpeechKeepalive);
+                            aiSpeechKeepalive = null;
+                            return;
+                        }
+                        try {
+                            window.speechSynthesis.pause();
+                            window.speechSynthesis.resume();
+                        } catch (e) { /* el navegador ya terminó */ }
+                    }, 10000);
                     return;
                 } catch (e) {
                     /* fallback al streaming del servidor */
@@ -3187,17 +3373,9 @@
             }
         }
 
-        // 2. Fallback streaming del backend: voz humana femenina en español
-        try {
-            const streamUrl = '/api/tts?text=' + encodeURIComponent(spoken);
-            aiAudioPlayer = new Audio(streamUrl);
-            aiAudioPlayer.volume = 1.0;
-            aiAudioPlayer.play().catch(() => {
-                // Autoplay puede requerir interacción previa del usuario
-            });
-        } catch (e) {
-            /* no romper el chat */
-        }
+        // 2. Fallback: una pista por tramo, en orden, hasta el final del mensaje.
+        ttsQueue = parts.slice();
+        playNextTts();
     }
 
     function syncAiVoiceButton() {
@@ -3236,8 +3414,17 @@
         if (node && node.parentNode) node.parentNode.removeChild(node);
     }
 
+    let aiTypingEl = null;
+
     function stopTypewriter() {
         if (aiTypingTimer) { clearInterval(aiTypingTimer); aiTypingTimer = null; }
+        if (aiTypingEl) {
+            const full = aiTypingEl.dataset.full;
+            if (full) aiTypingEl.textContent = full;
+            aiTypingEl.classList.remove('ai-typing-caret');
+            aiTypingEl = null;
+            scrollAiMessages();
+        }
     }
 
     /**
@@ -3246,12 +3433,14 @@
      */
     function typewrite(el, text, onDone) {
         stopTypewriter();
+        if (el && text) el.dataset.full = text;
         if (!el) { if (onDone) onDone(); return; }
         if (prefersReducedMotion) {
             el.textContent = text;
             if (onDone) onDone();
             return;
         }
+        aiTypingEl = el;
         let i = 0;
         el.textContent = '';
         el.classList.add('ai-typing-caret');
@@ -3262,6 +3451,7 @@
             if (i >= text.length) {
                 stopTypewriter();
                 el.classList.remove('ai-typing-caret');
+                scrollAiMessages();
                 if (onDone) onDone();
             }
         }, 16);
@@ -3503,15 +3693,7 @@
     if (aiVoiceTestBtn) {
         aiVoiceTestBtn.addEventListener('click', () => {
             // Speak the last bot message if available, else greeting
-            const box = $('ai-messages');
-            let textToSpeak = BOTI_GREETING;
-            if (box) {
-                const msgs = box.querySelectorAll('.ai-msg-robot');
-                if (msgs.length > 0) {
-                    textToSpeak = msgs[msgs.length - 1].textContent || BOTI_GREETING;
-                }
-            }
-            speakAi(textToSpeak);
+            speakAi(lastAiSpeechText());
         });
     }
     // Al minimizar, cortamos la locucion en curso (no molesta al navegar).
