@@ -307,12 +307,6 @@ html.dark .bg-white\/95 { background-color: #292524; }
     align-items: flex-end;
     gap: .75rem;
 }
-/* La columna de comentarios mide 380px. La mascota no puede taparla. */
-@media (min-width: 1280px) {
-    body:has(#results:not(.hidden)) #ai-widget {
-        right: calc(380px + 1.25rem);
-    }
-}
 #comments-list {
     scroll-padding-bottom: 8rem;
 }
